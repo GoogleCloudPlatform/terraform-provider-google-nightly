@@ -1,5 +1,4 @@
 // Copyright IBM Corp. 2014, 2026
-// Copyright 2026 Google LLC
 // SPDX-License-Identifier: MPL-2.0
 // ----------------------------------------------------------------------------
 //
@@ -245,6 +244,13 @@ func isBeenEnabled(_ context.Context, old, new, _ interface{}) bool {
 	return false
 }
 
+// Changing an existing cluster to or from single-stack IPv6 (IPV6) is not supported in-place.
+func isStackTypeIpv6Change(_ context.Context, old, new, _ interface{}) bool {
+	oldStr, _ := old.(string)
+	newStr, _ := new.(string)
+	return oldStr != "" && newStr != "" && oldStr != newStr && (oldStr == "IPV6" || newStr == "IPV6")
+}
+
 func suppressDiffForDnsConfig(k, oldValue, newValue string, d *schema.ResourceData) bool {
 	if suppressDiffForAutopilot(k, oldValue, newValue, d) {
 		return true
@@ -290,6 +296,7 @@ func ResourceContainerCluster() *schema.Resource {
 			resourceNodeConfigEmptyGuestAccelerator,
 			customdiff.ForceNewIfChange("enable_l4_ilb_subsetting", isBeenEnabled),
 			customdiff.ForceNewIfChange("enable_fqdn_network_policy", isBeenEnabled),
+			customdiff.ForceNewIfChange("ip_allocation_policy.0.stack_type", isStackTypeIpv6Change),
 			containerClusterAutopilotCustomizeDiff,
 			containerClusterAutopilotPrivilegedAdmissionCustomizeDiff,
 			containerClusterNodeVersionRemoveDefaultCustomizeDiff,
@@ -7180,9 +7187,11 @@ func expandControlPlaneEndpointsConfig(d *schema.ResourceData, isCreate bool) *c
 		ip.ForceSendFields = []string{"Enabled"}
 
 		if !ip.Enabled {
-			if v, ok := d.GetOk("private_cluster_config.0.private_endpoint_subnetwork"); ok {
+			// GKE still needs private_endpoint_subnetwork on create when IP endpoints are
+			// disabled (e.g. for single-stack IPv6 clusters). The field is ForceNew, so it is
+			// only sent on create.
+			if v, ok := d.GetOk("private_cluster_config.0.private_endpoint_subnetwork"); ok && isCreate {
 				ip.PrivateEndpointSubnetwork = v.(string)
-				ip.ForceSendFields = append(ip.ForceSendFields, "PrivateEndpointSubnetwork")
 			}
 			return &container.ControlPlaneEndpointsConfig{
 				DnsEndpointConfig: dns,
@@ -8338,7 +8347,9 @@ func flattenNetworkTierConfig(ntc *container.NetworkTierConfig) []map[string]int
 }
 
 func flattenIPAllocationPolicy(c *container.Cluster, d *schema.ResourceData, config *transport_tpg.Config) ([]map[string]interface{}, error) {
-	// If IP aliasing isn't enabled (and it's not an IPV6 cluster), none of the values in this block can be set.
+	// If IP aliasing isn't enabled, none of the values in this block can be set.
+	// Single-stack IPv6 clusters report use_ip_aliases = false, but this block (including
+	// stack_type) still applies to them.
 	if c == nil || c.IpAllocationPolicy == nil || (!c.IpAllocationPolicy.UseIpAliases && c.IpAllocationPolicy.StackType != "IPV6") {
 		if err := d.Set("networking_mode", "ROUTES"); err != nil {
 			return nil, fmt.Errorf("Error setting networking_mode: %s", err)
