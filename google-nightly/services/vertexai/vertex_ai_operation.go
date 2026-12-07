@@ -1,5 +1,4 @@
 // Copyright IBM Corp. 2014, 2026
-// Copyright 2026 Google LLC
 // SPDX-License-Identifier: MPL-2.0
 // ----------------------------------------------------------------------------
 //
@@ -43,11 +42,9 @@ func (w *VertexAIOperationWaiter) QueryOp() (interface{}, error) {
 	// ReplaceVars can't be used because we don't have all of the necessary inputs.
 	region := tpgresource.GetRegionFromRegionalSelfLink(w.CommonOperationWaiter.Op.Name)
 	baseUrl := strings.ReplaceAll(transport_tpg.BaseUrl(Product, w.Config), "{{region}}", region)
-	// Operations in the "global" location (e.g. for TaskStores) are only served
-	// by the non-regional endpoint; there is no global-aiplatform.googleapis.com
-	// host. Custom endpoints are left unchanged.
+	// Global operations are served by aiplatform.<domain>, not global-aiplatform.<domain>.
 	if region == "global" {
-		baseUrl = strings.Replace(baseUrl, "://global-aiplatform.googleapis.com/", "://aiplatform.googleapis.com/", 1)
+		baseUrl = strings.Replace(baseUrl, "://global-aiplatform.", "://aiplatform.", 1)
 	}
 	url := fmt.Sprintf("%s%s", baseUrl, w.CommonOperationWaiter.Op.Name)
 

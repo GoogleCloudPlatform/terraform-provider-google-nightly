@@ -507,6 +507,11 @@ func Provider() *schema.Provider {
 				Optional:     true,
 				ValidateFunc: ValidateCustomEndpoint,
 			},
+			"compute_versioned_custom_endpoint": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ValidateFunc: ValidateCustomEndpoint,
+			},
 			"config_custom_endpoint": {
 				Type:         schema.TypeString,
 				Optional:     true,
@@ -1177,6 +1182,11 @@ func Provider() *schema.Provider {
 				Optional:     true,
 				ValidateFunc: ValidateCustomEndpoint,
 			},
+			"vmmigration_custom_endpoint": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				ValidateFunc: ValidateCustomEndpoint,
+			},
 			"vmwareengine_custom_endpoint": {
 				Type:         schema.TypeString,
 				Optional:     true,
@@ -1323,6 +1333,17 @@ func ProviderConfigure(ctx context.Context, d *schema.ResourceData, p *schema.Pr
 		}
 		if customEndpoint != "" {
 			config.CustomEndpoints[p.CustomEndpointField] = customEndpoint
+		}
+		if p.VersionedCustomEndpointField != "" {
+			versionedCustomEndpoint := ""
+			if v := d.Get(p.VersionedCustomEndpointField).(string); v != "" {
+				versionedCustomEndpoint = v
+			} else if v = envvar.MultiEnvSearch([]string{p.VersionedCustomEndpointEnvVar}); v != "" {
+				versionedCustomEndpoint = v
+			}
+			if versionedCustomEndpoint != "" {
+				config.CustomEndpoints[p.VersionedCustomEndpointField] = versionedCustomEndpoint
+			}
 		}
 	}
 

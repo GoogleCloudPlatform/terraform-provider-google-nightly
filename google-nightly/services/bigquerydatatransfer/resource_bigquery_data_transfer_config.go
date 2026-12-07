@@ -252,9 +252,10 @@ just [today-1]. Only valid if the data source supports the feature.
 Set the value to 0 to use the default value.`,
 			},
 			"destination_dataset_id": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: `The BigQuery target dataset id.`,
+				Type:          schema.TypeString,
+				Optional:      true,
+				Description:   `The BigQuery target dataset id.`,
+				ConflictsWith: []string{"metadata_destination"},
 			},
 			"disabled": {
 				Type:        schema.TypeBool,
@@ -299,6 +300,45 @@ email address of the user who owns this transfer config.`,
 				Description: `The geographic location where the transfer config should reside.
 Examples: US, EU, asia-northeast1. The default value is US.`,
 				Default: "US",
+			},
+			"managed_table_type": {
+				Type:          schema.TypeString,
+				Optional:      true,
+				ForceNew:      true,
+				ValidateFunc:  verify.ValidateEnum([]string{"NATIVE", "BIGLAKE", ""}),
+				Description:   `The classification of the destination table. Possible values: ["NATIVE", "BIGLAKE"]`,
+				ConflictsWith: []string{"metadata_destination"},
+			},
+			"metadata_destination": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The metadata destination of the transfer config.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"dataplex_configuration": {
+							Type:        schema.TypeList,
+							Required:    true,
+							ForceNew:    true,
+							Description: `The Dataplex Universal Catalog configuration.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"entry_group": {
+										Type:     schema.TypeString,
+										Required: true,
+										ForceNew: true,
+										Description: `The Dataplex Universal Catalog entry group for importing the metadata.
+entry_group has the format of
+'projects/{project_id}/locations/{region}/entryGroups/{entry_group_id}'.`,
+									},
+								},
+							},
+						},
+					},
+				},
+				ConflictsWith: []string{"destination_dataset_id", "managed_table_type"},
 			},
 			"notification_pubsub_topic": {
 				Type:     schema.TypeString,
@@ -514,6 +554,41 @@ be created with this service account credentials. It requires that
 requesting user calling this API has permissions to act as this service account.`,
 				Default: "",
 			},
+			"dataset_region": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Region in which BigQuery dataset is located.`,
+			},
+			"error": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `Error code with detailed information about reason of the latest config failure.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"code": {
+							Type:        schema.TypeInt,
+							Computed:    true,
+							Description: `The status code, which should be an enum value of google.rpc.Code.`,
+						},
+						"details": {
+							Type:     schema.TypeList,
+							Computed: true,
+							Description: `A list of messages that carry the error details. There is a common set of
+message types for APIs to use.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeMap,
+							},
+						},
+						"message": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `A developer-facing error message, which should be in English. Any
+user-facing error message should be localized and sent in the
+google.rpc.Status.details field, or localized by the client.`,
+						},
+					},
+				},
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -522,6 +597,37 @@ form projects/{projectId}/locations/{location}/transferConfigs/{configId}
 or projects/{projectId}/transferConfigs/{configId},
 where configId is usually a uuid, but this is not required.
 The name is ignored when creating a transfer config.`,
+			},
+			"next_run_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Next time when data transfer will run.`,
+			},
+			"owner_info": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Description: `Information about the user whose credentials are used to transfer data.
+Populated only for 'transferConfigs.get' requests. In case the user
+information is not available, this field will not be populated.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"email": {
+							Type:        schema.TypeString,
+							Computed:    true,
+							Description: `E-mail address of the user.`,
+						},
+					},
+				},
+			},
+			"state": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `State of the most recently updated transfer run.`,
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Data transfer modification time. Ignored by server on input.`,
 			},
 			"project": {
 				Type:     schema.TypeString,
@@ -631,6 +737,18 @@ func resourceBigqueryDataTransferConfigCreate(d *schema.ResourceData, meta inter
 		return err
 	} else if v, ok := d.GetOkExists("param_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(paramConfigProp)) && (ok || !reflect.DeepEqual(v, paramConfigProp)) {
 		obj["paramConfig"] = paramConfigProp
+	}
+	managedTableTypeProp, err := expandBigqueryDataTransferConfigManagedTableType(d.Get("managed_table_type"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("managed_table_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(managedTableTypeProp)) && (ok || !reflect.DeepEqual(v, managedTableTypeProp)) {
+		obj["managedTableType"] = managedTableTypeProp
+	}
+	metadataDestinationProp, err := expandBigqueryDataTransferConfigMetadataDestination(d.Get("metadata_destination"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("metadata_destination"); !tpgresource.IsEmptyValue(reflect.ValueOf(metadataDestinationProp)) && (ok || !reflect.DeepEqual(v, metadataDestinationProp)) {
+		obj["metadataDestination"] = metadataDestinationProp
 	}
 
 	obj, err = resourceBigqueryDataTransferConfigEncoder(d, meta, obj)
@@ -1303,6 +1421,115 @@ func flattenBigqueryDataTransferConfigParamConfigSecretManagerManagedParams(v in
 	return v
 }
 
+func flattenBigqueryDataTransferConfigManagedTableType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigMetadataDestination(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["dataplex_configuration"] =
+		flattenBigqueryDataTransferConfigMetadataDestinationDataplexConfiguration(original["dataplexConfiguration"], d, config)
+	return []interface{}{transformed}
+}
+func flattenBigqueryDataTransferConfigMetadataDestinationDataplexConfiguration(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["entry_group"] =
+		flattenBigqueryDataTransferConfigMetadataDestinationDataplexConfigurationEntryGroup(original["entryGroup"], d, config)
+	return []interface{}{transformed}
+}
+func flattenBigqueryDataTransferConfigMetadataDestinationDataplexConfigurationEntryGroup(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigUpdateTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigNextRunTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigState(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigDatasetRegion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigOwnerInfo(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["email"] =
+		flattenBigqueryDataTransferConfigOwnerInfoEmail(original["email"], d, config)
+	return []interface{}{transformed}
+}
+func flattenBigqueryDataTransferConfigOwnerInfoEmail(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigError(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["code"] =
+		flattenBigqueryDataTransferConfigErrorCode(original["code"], d, config)
+	transformed["message"] =
+		flattenBigqueryDataTransferConfigErrorMessage(original["message"], d, config)
+	transformed["details"] =
+		flattenBigqueryDataTransferConfigErrorDetails(original["details"], d, config)
+	return []interface{}{transformed}
+}
+func flattenBigqueryDataTransferConfigErrorCode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenBigqueryDataTransferConfigErrorMessage(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenBigqueryDataTransferConfigErrorDetails(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func expandBigqueryDataTransferConfigDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -1593,6 +1820,58 @@ func expandBigqueryDataTransferConfigParamConfig(v interface{}, d tpgresource.Te
 }
 
 func expandBigqueryDataTransferConfigParamConfigSecretManagerManagedParams(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryDataTransferConfigManagedTableType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandBigqueryDataTransferConfigMetadataDestination(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedDataplexConfiguration, err := expandBigqueryDataTransferConfigMetadataDestinationDataplexConfiguration(original["dataplex_configuration"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDataplexConfiguration); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dataplexConfiguration"] = transformedDataplexConfiguration
+	}
+
+	return transformed, nil
+}
+
+func expandBigqueryDataTransferConfigMetadataDestinationDataplexConfiguration(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEntryGroup, err := expandBigqueryDataTransferConfigMetadataDestinationDataplexConfigurationEntryGroup(original["entry_group"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEntryGroup); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["entryGroup"] = transformedEntryGroup
+	}
+
+	return transformed, nil
+}
+
+func expandBigqueryDataTransferConfigMetadataDestinationDataplexConfigurationEntryGroup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -1908,6 +2187,30 @@ func ResourceBigqueryDataTransferConfigFlatten(d *schema.ResourceData, meta inte
 		return fmt.Errorf("Error reading Config: %s", err)
 	}
 	if err = d.Set("param_config", flattenBigqueryDataTransferConfigParamConfig(res["paramConfig"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("managed_table_type", flattenBigqueryDataTransferConfigManagedTableType(res["managedTableType"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("metadata_destination", flattenBigqueryDataTransferConfigMetadataDestination(res["metadataDestination"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("update_time", flattenBigqueryDataTransferConfigUpdateTime(res["updateTime"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("next_run_time", flattenBigqueryDataTransferConfigNextRunTime(res["nextRunTime"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("state", flattenBigqueryDataTransferConfigState(res["state"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("dataset_region", flattenBigqueryDataTransferConfigDatasetRegion(res["datasetRegion"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("owner_info", flattenBigqueryDataTransferConfigOwnerInfo(res["ownerInfo"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Config: %s", err)
+	}
+	if err = d.Set("error", flattenBigqueryDataTransferConfigError(res["error"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Config: %s", err)
 	}
 

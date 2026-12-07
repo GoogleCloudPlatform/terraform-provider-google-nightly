@@ -347,6 +347,17 @@ At least one forwarding rule is required. There can be only one LBTrafficExtensi
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"metadata": {
+				Type:     schema.TypeMap,
+				Optional: true,
+				Description: `The metadata provided here is included as part of the 'metadata_context' (of type 'google.protobuf.Struct') in the 'ProcessingRequest' message sent to the extension server.
+The metadata applies to all extensions in all extensions chains in this resource.
+The metadata is available under the key 'com.google.lb_traffic_extension.<resource_name>'.
+The following variables are supported in the metadata: '{forwarding_rule_id}' - substituted with the forwarding rule's fully qualified resource name.
+This field must not be set if at least one of the extension chains contains plugin extensions. Setting it results in a validation error.
+You can set metadata at either the resource level or the extension level. The extension level metadata is recommended because you can pass a different set of metadata through each extension to the backend.`,
+				Elem: &schema.Schema{Type: schema.TypeString},
+			},
 			"target": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -368,6 +379,11 @@ Types of resources supported: 'BackendService', 'HttpRoute'.`,
 				},
 				ExactlyOneOf: []string{"forwarding_rules", "target"},
 			},
+			"create_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The timestamp when the resource was created.`,
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,
@@ -380,6 +396,11 @@ Types of resources supported: 'BackendService', 'HttpRoute'.`,
 				Description: `The combination of labels configured directly on the resource
  and default labels configured on the provider.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The timestamp when the resource was updated.`,
 			},
 			"project": {
 				Type:     schema.TypeString,
@@ -435,6 +456,12 @@ func resourceNetworkServicesLbTrafficExtensionCreate(d *schema.ResourceData, met
 		return err
 	} else if v, ok := d.GetOkExists("load_balancing_scheme"); !tpgresource.IsEmptyValue(reflect.ValueOf(loadBalancingSchemeProp)) && (ok || !reflect.DeepEqual(v, loadBalancingSchemeProp)) {
 		obj["loadBalancingScheme"] = loadBalancingSchemeProp
+	}
+	metadataProp, err := expandNetworkServicesLbTrafficExtensionMetadata(d.Get("metadata"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("metadata"); !tpgresource.IsEmptyValue(reflect.ValueOf(metadataProp)) && (ok || !reflect.DeepEqual(v, metadataProp)) {
+		obj["metadata"] = metadataProp
 	}
 	targetProp, err := expandNetworkServicesLbTrafficExtensionTarget(d.Get("target"), d, config)
 	if err != nil {
@@ -682,6 +709,12 @@ func resourceNetworkServicesLbTrafficExtensionUpdate(d *schema.ResourceData, met
 	} else if v, ok := d.GetOkExists("extension_chains"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, extensionChainsProp)) {
 		obj["extensionChains"] = extensionChainsProp
 	}
+	metadataProp, err := expandNetworkServicesLbTrafficExtensionMetadata(d.Get("metadata"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("metadata"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, metadataProp)) {
+		obj["metadata"] = metadataProp
+	}
 	targetProp, err := expandNetworkServicesLbTrafficExtensionTarget(d.Get("target"), d, config)
 	if err != nil {
 		return err
@@ -714,6 +747,10 @@ func resourceNetworkServicesLbTrafficExtensionUpdate(d *schema.ResourceData, met
 
 	if d.HasChange("extension_chains") {
 		updateMask = append(updateMask, "extensionChains")
+	}
+
+	if d.HasChange("metadata") {
+		updateMask = append(updateMask, "metadata")
 	}
 
 	if d.HasChange("target") {
@@ -846,6 +883,14 @@ func resourceNetworkServicesLbTrafficExtensionImport(d *schema.ResourceData, met
 	d.SetId(id)
 
 	return []*schema.ResourceData{d}, nil
+}
+
+func flattenNetworkServicesLbTrafficExtensionCreateTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkServicesLbTrafficExtensionUpdateTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenNetworkServicesLbTrafficExtensionDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -992,6 +1037,10 @@ func flattenNetworkServicesLbTrafficExtensionExtensionChainsExtensionsResponseBo
 }
 
 func flattenNetworkServicesLbTrafficExtensionLoadBalancingScheme(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenNetworkServicesLbTrafficExtensionMetadata(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -1269,6 +1318,17 @@ func expandNetworkServicesLbTrafficExtensionLoadBalancingScheme(v interface{}, d
 	return v, nil
 }
 
+func expandNetworkServicesLbTrafficExtensionMetadata(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
+	if v == nil {
+		return map[string]string{}, nil
+	}
+	m := make(map[string]string)
+	for k, val := range v.(map[string]interface{}) {
+		m[k] = val.(string)
+	}
+	return m, nil
+}
+
 func expandNetworkServicesLbTrafficExtensionTarget(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	if v == nil {
 		return nil, nil
@@ -1309,6 +1369,12 @@ func expandNetworkServicesLbTrafficExtensionEffectiveLabels(v interface{}, d tpg
 func ResourceNetworkServicesLbTrafficExtensionFlatten(d *schema.ResourceData, meta interface{}, res map[string]interface{}, config *transport_tpg.Config, project string, userAgent string, billingProject string, url string, headers http.Header) error {
 	var err error
 
+	if err = d.Set("create_time", flattenNetworkServicesLbTrafficExtensionCreateTime(res["createTime"], d, config)); err != nil {
+		return fmt.Errorf("Error reading LbTrafficExtension: %s", err)
+	}
+	if err = d.Set("update_time", flattenNetworkServicesLbTrafficExtensionUpdateTime(res["updateTime"], d, config)); err != nil {
+		return fmt.Errorf("Error reading LbTrafficExtension: %s", err)
+	}
 	if err = d.Set("description", flattenNetworkServicesLbTrafficExtensionDescription(res["description"], d, config)); err != nil {
 		return fmt.Errorf("Error reading LbTrafficExtension: %s", err)
 	}
@@ -1322,6 +1388,9 @@ func ResourceNetworkServicesLbTrafficExtensionFlatten(d *schema.ResourceData, me
 		return fmt.Errorf("Error reading LbTrafficExtension: %s", err)
 	}
 	if err = d.Set("load_balancing_scheme", flattenNetworkServicesLbTrafficExtensionLoadBalancingScheme(res["loadBalancingScheme"], d, config)); err != nil {
+		return fmt.Errorf("Error reading LbTrafficExtension: %s", err)
+	}
+	if err = d.Set("metadata", flattenNetworkServicesLbTrafficExtensionMetadata(res["metadata"], d, config)); err != nil {
 		return fmt.Errorf("Error reading LbTrafficExtension: %s", err)
 	}
 	if err = d.Set("target", flattenNetworkServicesLbTrafficExtensionTarget(res["target"], d, config)); err != nil {

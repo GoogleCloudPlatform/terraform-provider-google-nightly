@@ -112,6 +112,7 @@ type ProviderModel struct {
 	ColabCustomEndpoint                    types.String `tfsdk:"colab_custom_endpoint"`
 	ComposerCustomEndpoint                 types.String `tfsdk:"composer_custom_endpoint"`
 	ComputeCustomEndpoint                  types.String `tfsdk:"compute_custom_endpoint"`
+	ComputeVersionedCustomEndpoint         types.String `tfsdk:"compute_versioned_custom_endpoint"`
 	ConfigCustomEndpoint                   types.String `tfsdk:"config_custom_endpoint"`
 	ContactCenterInsightsCustomEndpoint    types.String `tfsdk:"contact_center_insights_custom_endpoint"`
 	ContainerCustomEndpoint                types.String `tfsdk:"container_custom_endpoint"`
@@ -246,6 +247,7 @@ type ProviderModel struct {
 	VectorSearchCustomEndpoint             types.String `tfsdk:"vector_search_custom_endpoint"`
 	VertexAICustomEndpoint                 types.String `tfsdk:"vertex_ai_custom_endpoint"`
 	VertexAiAadCustomEndpoint              types.String `tfsdk:"vertex_ai_aad_custom_endpoint"`
+	VmmigrationCustomEndpoint              types.String `tfsdk:"vmmigration_custom_endpoint"`
 	VmwareengineCustomEndpoint             types.String `tfsdk:"vmwareengine_custom_endpoint"`
 	VPCAccessCustomEndpoint                types.String `tfsdk:"vpc_access_custom_endpoint"`
 	WorkbenchCustomEndpoint                types.String `tfsdk:"workbench_custom_endpoint"`

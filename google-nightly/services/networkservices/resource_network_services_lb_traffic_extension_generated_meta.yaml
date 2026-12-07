@@ -8,6 +8,7 @@ api_service_name: networkservices.googleapis.com
 api_version: v1alpha1
 api_resource_type_kind: LbTrafficExtension
 fields:
+    - api_field: createTime
     - api_field: description
     - field: effective_labels
       provider_only: true
@@ -30,10 +31,12 @@ fields:
     - api_field: loadBalancingScheme
     - field: location
       provider_only: true
+    - api_field: metadata
     - field: name
       provider_only: true
     - api_field: target.resources
     - field: terraform_labels
       provider_only: true
+    - api_field: updateTime
     - field: deletion_policy
       provider_only: true
