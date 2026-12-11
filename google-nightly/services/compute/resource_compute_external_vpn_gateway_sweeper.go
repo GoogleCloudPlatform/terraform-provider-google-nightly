@@ -1,5 +1,4 @@
 // Copyright IBM Corp. 2014, 2026
-// Copyright 2026 Google LLC
 // SPDX-License-Identifier: MPL-2.0
 
 // ----------------------------------------------------------------------------
@@ -117,7 +116,7 @@ func listAndActionComputeExternalVpnGateway(action sweeper.ResourceAction) error
 		}
 
 		// Prepare list URL
-		listTemplate := "https://compute.googleapis.com/compute/alpha/projects/{{project}}/global/externalVpnGateways"
+		listTemplate := "https://compute.googleapis.com/compute/v1/projects/{{project}}/global/externalVpnGateways"
 		listUrl, err := tpgresource.ReplaceVars(mockConfig, config, listTemplate)
 		if err != nil {
 			log.Printf("[INFO][SWEEPER_LOG] error preparing sweeper list url: %s", err)
@@ -132,11 +131,12 @@ func listAndActionComputeExternalVpnGateway(action sweeper.ResourceAction) error
 		pageUrl := listUrl
 		for {
 			res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-				Config:    config,
-				Method:    "GET",
-				Project:   config.Project,
-				RawURL:    pageUrl,
-				UserAgent: config.UserAgent,
+				Config:     config,
+				Method:     "GET",
+				Project:    config.Project,
+				RawURL:     pageUrl,
+				UserAgent:  config.UserAgent,
+				ApiVersion: ComputeExternalVpnGatewayApiVersion,
 			})
 			if err != nil {
 				log.Printf("[INFO][SWEEPER_LOG] Error in response from request %s: %s", pageUrl, err)
@@ -212,7 +212,7 @@ func deleteResourceComputeExternalVpnGateway(config *transport_tpg.Config, d *tp
 		return nil
 	}
 
-	deleteTemplate := "https://compute.googleapis.com/compute/alpha/projects/{{project}}/global/externalVpnGateways/{{name}}"
+	deleteTemplate := "https://compute.googleapis.com/compute/v1/projects/{{project}}/global/externalVpnGateways/{{name}}"
 
 	url, err := tpgresource.ReplaceVars(d, config, deleteTemplate)
 	if err != nil {
@@ -223,11 +223,12 @@ func deleteResourceComputeExternalVpnGateway(config *transport_tpg.Config, d *tp
 
 	// Don't wait on operations as we may have a lot to delete
 	_, err = transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
-		Config:    config,
-		Method:    "DELETE",
-		Project:   config.Project,
-		RawURL:    url,
-		UserAgent: config.UserAgent,
+		Config:     config,
+		Method:     "DELETE",
+		Project:    config.Project,
+		RawURL:     url,
+		UserAgent:  config.UserAgent,
+		ApiVersion: ComputeExternalVpnGatewayApiVersion,
 	})
 	if err != nil {
 		log.Printf("[INFO][SWEEPER_LOG] Error deleting for url %s : %s", url, err)

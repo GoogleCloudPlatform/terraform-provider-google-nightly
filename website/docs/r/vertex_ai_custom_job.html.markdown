@@ -724,6 +724,12 @@ In addition to the arguments listed above, the following computed attributes are
 * `web_access_uris` -
   URIs for accessing interactive shells (one URI for each training node).
 
+* `satisfies_pzs` -
+  Reserved for future use.
+
+* `satisfies_pzi` -
+  Reserved for future use.
+
 * `terraform_labels` -
   The combination of labels configured directly on the resource
    and default labels configured on the provider.
@@ -741,6 +747,11 @@ In addition to the arguments listed above, the following computed attributes are
 * `message` -
   (Output)
   A developer-facing error message, which should be in English.
+
+* `details` -
+  (Output)
+  A list of messages that carry the error details. There is a common set of
+  message types for APIs to use.
 
 ## Timeouts
 

@@ -98,6 +98,7 @@ import (
 	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/developerconnect"
 	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/dialogflow"
 	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/dialogflowcx"
+	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/dialogflowv2"
 	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/discoveryengine"
 	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/dns"
 	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/documentai"
