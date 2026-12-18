@@ -128,14 +128,14 @@ func TestAccStorageFtpServer_storageFtpServerExternalExample(t *testing.T) {
 	}
 
 	context_1 := map[string]interface{}{
-		"enabled":       false,
+		"enabled":       true,
 		"server_id":     "tf-test-sftp-ext" + randomSuffix,
 		"verbosity":     nil,
 		"random_suffix": randomSuffix,
 	}
 
 	context_2 := map[string]interface{}{
-		"enabled":       true,
+		"enabled":       false,
 		"server_id":     "tf-test-sftp-ext" + randomSuffix,
 		"verbosity":     nil,
 		"random_suffix": randomSuffix,
@@ -176,7 +176,7 @@ func TestAccStorageFtpServer_storageFtpServerExternalExample(t *testing.T) {
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccStorageFtpServer_storageFtpServerExternalLoggingDisabledExample(context_1),
+				Config: testAccStorageFtpServer_storageFtpServerExternalLoggingEnabledExample(context_1),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_storage_ftp_server.external_server", plancheck.ResourceActionUpdate),
@@ -196,7 +196,7 @@ func TestAccStorageFtpServer_storageFtpServerExternalExample(t *testing.T) {
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccStorageFtpServer_storageFtpServerExternalLoggingEnabledExample(context_2),
+				Config: testAccStorageFtpServer_storageFtpServerExternalLoggingDisabledExample(context_2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_storage_ftp_server.external_server", plancheck.ResourceActionUpdate),
@@ -277,7 +277,7 @@ resource "google_storage_ftp_server" "external_server" {
 `, context)
 }
 
-func testAccStorageFtpServer_storageFtpServerExternalLoggingDisabledExample(context map[string]interface{}) string {
+func testAccStorageFtpServer_storageFtpServerExternalLoggingEnabledExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
 resource "google_storage_ftp_server" "external_server" {
   location     = "us-west1"
@@ -300,7 +300,7 @@ resource "google_storage_ftp_server" "external_server" {
 `, context)
 }
 
-func testAccStorageFtpServer_storageFtpServerExternalLoggingEnabledExample(context map[string]interface{}) string {
+func testAccStorageFtpServer_storageFtpServerExternalLoggingDisabledExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
 resource "google_storage_ftp_server" "external_server" {
   location     = "us-west1"

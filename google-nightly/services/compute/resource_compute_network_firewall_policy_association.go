@@ -160,6 +160,13 @@ func ResourceComputeNetworkFirewallPolicyAssociation() *schema.Resource {
 				ForceNew:    true,
 				Description: `The name for an association.`,
 			},
+			"priority": {
+				Type:        schema.TypeInt,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `An integer indicating the priority of an association.`,
+			},
 			"short_name": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -207,6 +214,12 @@ func resourceComputeNetworkFirewallPolicyAssociationCreate(d *schema.ResourceDat
 		return err
 	} else if v, ok := d.GetOkExists("attachment_target"); !tpgresource.IsEmptyValue(reflect.ValueOf(attachmentTargetProp)) && (ok || !reflect.DeepEqual(v, attachmentTargetProp)) {
 		obj["attachmentTarget"] = attachmentTargetProp
+	}
+	priorityProp, err := expandComputeNetworkFirewallPolicyAssociationPriority(d.Get("priority"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("priority"); !tpgresource.IsEmptyValue(reflect.ValueOf(priorityProp)) && (ok || !reflect.DeepEqual(v, priorityProp)) {
+		obj["priority"] = priorityProp
 	}
 
 	url, err := tpgresource.ReplaceVarsForId(d, config, transport_tpg.VersionedUrl(Product, config)+"projects/{{project}}/global/firewallPolicies/{{firewall_policy}}/addAssociation")
@@ -477,11 +490,32 @@ func flattenComputeNetworkFirewallPolicyAssociationShortName(v interface{}, d *s
 	return v
 }
 
+func flattenComputeNetworkFirewallPolicyAssociationPriority(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
 func expandComputeNetworkFirewallPolicyAssociationName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
 func expandComputeNetworkFirewallPolicyAssociationAttachmentTarget(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeNetworkFirewallPolicyAssociationPriority(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -495,6 +529,9 @@ func ResourceComputeNetworkFirewallPolicyAssociationFlatten(d *schema.ResourceDa
 		return fmt.Errorf("Error reading NetworkFirewallPolicyAssociation: %s", err)
 	}
 	if err = d.Set("short_name", flattenComputeNetworkFirewallPolicyAssociationShortName(res["shortName"], d, config)); err != nil {
+		return fmt.Errorf("Error reading NetworkFirewallPolicyAssociation: %s", err)
+	}
+	if err = d.Set("priority", flattenComputeNetworkFirewallPolicyAssociationPriority(res["priority"], d, config)); err != nil {
 		return fmt.Errorf("Error reading NetworkFirewallPolicyAssociation: %s", err)
 	}
 

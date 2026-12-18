@@ -17,13 +17,15 @@
 subcategory: "API Hub"
 description: |-
   An API resource in API Hub represents an API in your organization, along with
-  its metadata, documentation, owner, and versions.
+  its metadata, documentation, owner, system-defined attributes, and
+  user-defined attributes.
 ---
 
 # google_apihub_api
 
 An API resource in API Hub represents an API in your organization, along with
-its metadata, documentation, owner, and versions.
+its metadata, documentation, owner, system-defined attributes, and
+user-defined attributes.
 
 
 To get more information about Api, see:
@@ -61,6 +63,54 @@ resource "google_apihub_api" "default" {
 
 
 ```hcl
+resource "google_apihub_attribute" "json_attr" {
+  location     = "us-central1"
+  attribute_id = "api-json-attr"
+  display_name = "API JSON Attribute"
+  scope        = "API"
+  data_type    = "JSON"
+}
+
+resource "google_apihub_attribute" "enum_attr" {
+  location     = "us-central1"
+  attribute_id = "api-enum-attr"
+  display_name = "API Enum Attribute"
+  scope        = "API"
+  data_type    = "ENUM"
+
+  allowed_values {
+    id           = "val-1"
+    display_name = "Value 1"
+  }
+
+  allowed_values {
+    id           = "val-2"
+    display_name = "Value 2"
+  }
+
+  depends_on = [google_apihub_attribute.json_attr]
+}
+
+resource "google_apihub_attribute" "string_attr" {
+  location     = "us-central1"
+  attribute_id = "api-string-attr"
+  display_name = "API String Attribute"
+  scope        = "API"
+  data_type    = "STRING"
+
+  depends_on = [google_apihub_attribute.enum_attr]
+}
+
+resource "google_apihub_attribute" "uri_attr" {
+  location     = "us-central1"
+  attribute_id = "api-uri-attr"
+  display_name = "API URI Attribute"
+  scope        = "API"
+  data_type    = "URI"
+
+  depends_on = [google_apihub_attribute.string_attr]
+}
+
 resource "google_apihub_api" "default" {
   location     = "us-central1"
   api_id       = "example-api-full"
@@ -75,6 +125,102 @@ resource "google_apihub_api" "default" {
   owner {
     display_name = "API Team"
     email        = "api-team@example.com"
+  }
+
+  target_user {
+    enum_values {
+      values {
+        id = "internal"
+      }
+    }
+  }
+
+  team {
+    enum_values {
+      values {
+        id = "example-team"
+      }
+    }
+  }
+
+  business_unit {
+    enum_values {
+      values {
+        id = "example-business-unit"
+      }
+    }
+  }
+
+  maturity_level {
+    enum_values {
+      values {
+        id = "level-1"
+      }
+    }
+  }
+
+  api_style {
+    enum_values {
+      values {
+        id = "rest"
+      }
+    }
+  }
+
+  service_type {
+    enum_values {
+      values {
+        id = "code"
+      }
+    }
+  }
+
+  api_requirements {
+    uri_values {
+      values = ["https://example.com/requirements/v1"]
+    }
+  }
+
+  api_functional_requirements {
+    uri_values {
+      values = ["https://example.com/functional/v1"]
+    }
+  }
+
+  api_technical_requirements {
+    uri_values {
+      values = ["https://example.com/technical/v1"]
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.enum_attr.name
+    enum_values {
+      values {
+        id = "val-1"
+      }
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.string_attr.name
+    string_values {
+      values = ["string-val-1"]
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.json_attr.name
+    json_values {
+      values = [jsonencode({ tier = "gold" })]
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.uri_attr.name
+    uri_values {
+      values = ["https://example.com/attr/v1"]
+    }
   }
 }
 ```
@@ -114,11 +260,75 @@ The following arguments are supported:
   Owner details for the API resource.
   Structure is [documented below](#nested_owner).
 
+* `target_user` -
+  (Optional)
+  The target users for the API. This maps to the `system-target-user`
+  system-defined attribute.
+  Structure is [documented below](#nested_target_user).
+
+* `team` -
+  (Optional)
+  The team owning the API. This maps to the `system-team` system-defined
+  attribute.
+  Structure is [documented below](#nested_team).
+
+* `business_unit` -
+  (Optional)
+  The business unit owning the API. This maps to the `system-business-unit`
+  system-defined attribute.
+  Structure is [documented below](#nested_business_unit).
+
+* `maturity_level` -
+  (Optional)
+  The maturity level of the API. This maps to the `system-maturity-level`
+  system-defined attribute.
+  Structure is [documented below](#nested_maturity_level).
+
+* `api_style` -
+  (Optional)
+  The style of the API. This maps to the `system-api-style` system-defined
+  attribute.
+  Structure is [documented below](#nested_api_style).
+
+* `service_type` -
+  (Optional)
+  The service type of the API. This maps to the `system-service-type`
+  system-defined attribute.
+  Structure is [documented below](#nested_service_type).
+
+* `attributes` -
+  (Optional)
+  The list of user-defined attributes associated with the API resource.
+  Each block's `attribute` key must be the full attribute resource name, in
+  the format `projects/{project}/locations/{location}/attributes/{attribute}`.
+  Exactly one of `enum_values`, `string_values`, `json_values`, or
+  `uri_values` must be set per attribute according to the attribute's
+  `data_type`.
+  Structure is [documented below](#nested_attributes).
+
 * `selected_version` -
   (Optional)
   The selected version for the API resource, in the format
   `projects/{project}/locations/{location}/apis/{api}/versions/{version}`.
   This can be set only after the referenced version exists on the API.
+
+* `api_requirements` -
+  (Optional)
+  The API requirements doc attribute. This maps to the
+  `system-api-requirements` system-defined attribute.
+  Structure is [documented below](#nested_api_requirements).
+
+* `api_functional_requirements` -
+  (Optional)
+  The API functional requirements attribute. This maps to the
+  `system-api-functional-requirements` system-defined attribute.
+  Structure is [documented below](#nested_api_functional_requirements).
+
+* `api_technical_requirements` -
+  (Optional)
+  The API technical requirements attribute. This maps to the
+  `system-api-technical-requirements` system-defined attribute.
+  Structure is [documented below](#nested_api_technical_requirements).
 
 * `fingerprint` -
   (Optional)
@@ -154,6 +364,366 @@ management without updating or deleting the resource in the API.
 * `email` -
   (Required)
   The email of the owner.
+
+<a name="nested_target_user"></a>The `target_user` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `enum_values` -
+  (Required)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_target_user_enum_values).
+
+
+<a name="nested_target_user_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_target_user_enum_values_values).
+
+
+<a name="nested_target_user_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_team"></a>The `team` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `enum_values` -
+  (Required)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_team_enum_values).
+
+
+<a name="nested_team_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_team_enum_values_values).
+
+
+<a name="nested_team_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_business_unit"></a>The `business_unit` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `enum_values` -
+  (Required)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_business_unit_enum_values).
+
+
+<a name="nested_business_unit_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_business_unit_enum_values_values).
+
+
+<a name="nested_business_unit_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_maturity_level"></a>The `maturity_level` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `enum_values` -
+  (Required)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_maturity_level_enum_values).
+
+
+<a name="nested_maturity_level_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_maturity_level_enum_values_values).
+
+
+<a name="nested_maturity_level_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_api_style"></a>The `api_style` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `enum_values` -
+  (Required)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_api_style_enum_values).
+
+
+<a name="nested_api_style_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_api_style_enum_values_values).
+
+
+<a name="nested_api_style_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_service_type"></a>The `service_type` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `enum_values` -
+  (Required)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_service_type_enum_values).
+
+
+<a name="nested_service_type_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_service_type_enum_values_values).
+
+
+<a name="nested_service_type_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_attributes"></a>The `attributes` block supports:
+
+* `attribute` - (Required) The identifier for this object. Format specified above.
+
+* `enum_values` -
+  (Optional)
+  The enum values for the attribute.
+  Structure is [documented below](#nested_attributes_enum_values).
+
+* `string_values` -
+  (Optional)
+  The string values for the attribute.
+  Structure is [documented below](#nested_attributes_string_values).
+
+* `json_values` -
+  (Optional)
+  The JSON values for the attribute.
+  Structure is [documented below](#nested_attributes_json_values).
+
+* `uri_values` -
+  (Optional)
+  The URI values for the attribute.
+  Structure is [documented below](#nested_attributes_uri_values).
+
+
+<a name="nested_attributes_enum_values"></a>The `enum_values` block supports:
+
+* `values` -
+  (Required)
+  The allowed values.
+  Structure is [documented below](#nested_attributes_enum_values_values).
+
+
+<a name="nested_attributes_enum_values_values"></a>The `values` block supports:
+
+* `id` -
+  (Required)
+  The ID of the allowed value.
+
+* `display_name` -
+  (Output)
+  The display name of the allowed value.
+
+* `description` -
+  (Output)
+  The detailed description of the allowed value.
+
+* `immutable` -
+  (Output)
+  Whether the allowed value is immutable.
+
+<a name="nested_attributes_string_values"></a>The `string_values` block supports:
+
+* `values` -
+  (Required)
+  The string values.
+
+<a name="nested_attributes_json_values"></a>The `json_values` block supports:
+
+* `values` -
+  (Required)
+  The JSON-encoded string values.
+
+<a name="nested_attributes_uri_values"></a>The `uri_values` block supports:
+
+* `values` -
+  (Required)
+  The URI values.
+
+<a name="nested_api_requirements"></a>The `api_requirements` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `uri_values` -
+  (Required)
+  The URI values for the attribute.
+  Structure is [documented below](#nested_api_requirements_uri_values).
+
+
+<a name="nested_api_requirements_uri_values"></a>The `uri_values` block supports:
+
+* `values` -
+  (Required)
+  The URI values.
+
+<a name="nested_api_functional_requirements"></a>The `api_functional_requirements` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `uri_values` -
+  (Required)
+  The URI values for the attribute.
+  Structure is [documented below](#nested_api_functional_requirements_uri_values).
+
+
+<a name="nested_api_functional_requirements_uri_values"></a>The `uri_values` block supports:
+
+* `values` -
+  (Required)
+  The URI values.
+
+<a name="nested_api_technical_requirements"></a>The `api_technical_requirements` block supports:
+
+* `attribute` -
+  (Output)
+  The name of the attribute, in the format
+  `projects/{project}/locations/{location}/attributes/{attribute}`.
+
+* `uri_values` -
+  (Required)
+  The URI values for the attribute.
+  Structure is [documented below](#nested_api_technical_requirements_uri_values).
+
+
+<a name="nested_api_technical_requirements_uri_values"></a>The `uri_values` block supports:
+
+* `values` -
+  (Required)
+  The URI values.
 
 ## Attributes Reference
 

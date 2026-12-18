@@ -1283,6 +1283,11 @@ The following arguments are supported:
   `connected_repository`, or `developer_connect_config` must be provided.
   Structure is [documented below](#nested_build_source).
 
+* `dependencies` -
+  (Optional)
+  Dependencies that the Cloud Build worker will fetch before executing user steps.
+  Structure is [documented below](#nested_build_dependencies).
+
 * `tags` -
   (Optional)
   Tags for annotation of a Build. These are not docker tags.
@@ -1506,6 +1511,76 @@ The following arguments are supported:
   (Required)
   The revision to fetch from the Git repository such as a branch, a tag, a commit SHA,
   or any Git ref.
+
+<a name="nested_build_dependencies"></a>The `dependencies` block supports:
+
+* `empty` -
+  (Optional)
+  If set to true disable all dependency fetching (ignoring the default source as well).
+
+* `git_source` -
+  (Optional)
+  Represents a git repository as a build dependency.
+  Structure is [documented below](#nested_build_dependencies_git_source).
+
+* `generic_artifact` -
+  (Optional)
+  Represents a generic artifact as a build dependency.
+  Structure is [documented below](#nested_build_dependencies_generic_artifact).
+
+
+<a name="nested_build_dependencies_git_source"></a>The `git_source` block supports:
+
+* `repository` -
+  (Required)
+  The kind of repo (url or dev connect).
+  Structure is [documented below](#nested_build_dependencies_git_source_repository).
+
+* `revision` -
+  (Required)
+  The revision that we will fetch the repo at.
+
+* `recurse_submodules` -
+  (Optional)
+  True if submodules should be fetched too (default false).
+
+* `depth` -
+  (Optional)
+  How much history should be fetched for the build (default 1, -1 for all history).
+
+* `dest_path` -
+  (Required)
+  Where should the files be placed on the worker.
+
+* `fetch_tags` -
+  (Optional)
+  True if remote tags should be fetched too (default false).
+  Note: when depth is 1 (default), git fetch only retrieves tags pointing
+  to commits within the shallow boundary. Set depth to -1 to fetch all
+  historical tags.
+
+
+<a name="nested_build_dependencies_git_source_repository"></a>The `repository` block supports:
+
+* `url` -
+  (Optional)
+  Location of the Git repository.
+
+* `developer_connect` -
+  (Optional)
+  The Developer Connect Git repository link formatted as
+  `projects/*/locations/*/connections/*/gitRepositoryLinks/*`.
+
+<a name="nested_build_dependencies_generic_artifact"></a>The `generic_artifact` block supports:
+
+* `resource` -
+  (Required)
+  The location to download the artifact files from.
+  Ex: `projects/p1/locations/us/repositories/r1/packages/p1/versions/v1`.
+
+* `dest_path` -
+  (Required)
+  Where the artifact files should be placed on the worker.
 
 <a name="nested_build_secret"></a>The `secret` block supports:
 

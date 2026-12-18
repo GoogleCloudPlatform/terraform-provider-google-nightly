@@ -25,6 +25,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
@@ -76,6 +77,11 @@ func TestAccComputeMachineImageIamBindingGenerated(t *testing.T) {
 			{
 				// Test Iam Binding update
 				Config: testAccComputeMachineImageIamBinding_updateGenerated(context),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_machine_image_iam_binding.foo", plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				ResourceName:      "google_compute_machine_image_iam_binding.foo",
@@ -166,6 +172,11 @@ func TestAccComputeMachineImageIamPolicyGenerated(t *testing.T) {
 			},
 			{
 				Config: testAccComputeMachineImageIamPolicy_emptyBinding(context),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_machine_image_iam_policy.foo", plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				ResourceName:      "google_compute_machine_image_iam_policy.foo",
@@ -493,13 +504,13 @@ resource "google_compute_machine_image" "image" {
   source_instance = google_compute_instance.vm.self_link
 }
 
-data "google_iam_policy" "foo" {
+data "google_iam_policy" "empty" {
 }
 
 resource "google_compute_machine_image_iam_policy" "foo" {
   project = google_compute_machine_image.image.project
   machine_image = google_compute_machine_image.image.name
-  policy_data = data.google_iam_policy.foo.policy_data
+  policy_data = data.google_iam_policy.empty.policy_data
 }
 `, context)
 }

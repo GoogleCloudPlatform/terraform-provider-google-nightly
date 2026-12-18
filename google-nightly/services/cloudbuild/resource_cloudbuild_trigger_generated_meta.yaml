@@ -35,6 +35,16 @@ fields:
     - api_field: build.artifacts.pythonPackages.repository
     - api_field: build.availableSecrets.secretManager.env
     - api_field: build.availableSecrets.secretManager.versionName
+    - api_field: build.dependencies.empty
+    - api_field: build.dependencies.genericArtifact.destPath
+    - api_field: build.dependencies.genericArtifact.resource
+    - api_field: build.dependencies.gitSource.depth
+    - api_field: build.dependencies.gitSource.destPath
+    - api_field: build.dependencies.gitSource.fetchTags
+    - api_field: build.dependencies.gitSource.recurseSubmodules
+    - api_field: build.dependencies.gitSource.repository.developerConnect
+    - api_field: build.dependencies.gitSource.repository.url
+    - api_field: build.dependencies.gitSource.revision
     - api_field: build.images
     - api_field: build.logsBucket
     - api_field: build.options.diskSizeGb

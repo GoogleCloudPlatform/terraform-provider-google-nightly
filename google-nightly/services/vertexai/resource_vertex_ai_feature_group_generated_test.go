@@ -167,6 +167,17 @@ func TestAccVertexAIFeatureGroup_vertexAiFeatureGroupFullExample(t *testing.T) {
 	}
 
 	context_2 := map[string]interface{}{
+		"dense":              true,
+		"description":        "A sample feature group with all fields (toggled)",
+		"feature_group_name": "tf_test_example_feature_group_full" + randomSuffix,
+		"job_id":             "tf_test_job_load_full" + randomSuffix,
+		"service_agent_type": "SERVICE_AGENT_TYPE_FEATURE_GROUP",
+		"static_data_source": false,
+		"timestamp_column":   "feature_timestamp",
+		"random_suffix":      randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
 		"dense":              nil,
 		"description":        "A sample feature group with unset fields",
 		"feature_group_name": "tf_test_example_feature_group_full" + randomSuffix,
@@ -219,6 +230,26 @@ func TestAccVertexAIFeatureGroup_vertexAiFeatureGroupFullExample(t *testing.T) {
 			},
 			{
 				Config: testAccVertexAIFeatureGroup_vertexAiFeatureGroupFullExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_vertex_ai_feature_group.feature_group", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_vertex_ai_feature_group.feature_group",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"description", "etag", "labels", "region", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_feature_group.feature_group",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccVertexAIFeatureGroup_vertexAiFeatureGroupFullExample(context_3),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_vertex_ai_feature_group.feature_group", plancheck.ResourceActionUpdate),
@@ -310,12 +341,19 @@ func testAccCheckVertexAIFeatureGroupDestroyProducer(t *testing.T) func(s *terra
 			}
 
 			config := acctest.GoogleProviderConfig(t)
-			url, err := tpgresource.ReplaceVarsForTest(config, rs, transport_tpg.BaseUrl(vertexai.Product, config)+"projects/{{project}}/locations/{{region}}/featureGroups/{{name}}")
+			baseUrl := transport_tpg.BaseUrl(vertexai.Product, config)
+			if strings.Contains(baseUrl, "{{region}}") {
+				regionalVal, err := tpgresource.ReplaceVarsForTest(config, rs, "{{region}}")
+				if err != nil {
+					return err
+				}
+				if regionalVal == "" {
+					return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", baseUrl)
+				}
+			}
+			url, err := tpgresource.ReplaceVarsForTest(config, rs, baseUrl+"projects/{{project}}/locations/{{region}}/featureGroups/{{name}}")
 			if err != nil {
 				return err
-			}
-			if strings.Contains(url, "{{region}}") {
-				return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", url)
 			}
 
 			billingProject := ""

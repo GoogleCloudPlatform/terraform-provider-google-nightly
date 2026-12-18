@@ -38,6 +38,12 @@ func init() {
 		ListAndAction:  listAndActionComputeRouter,
 		DeleteFunction: testSweepComputeRouter,
 	}
+	// Add dependencies
+	s.Dependencies = []string{
+		"google_network_services_gateway",
+		"google_compute_vpn_tunnel",
+		"ComputeRouterBgpPeer",
+	}
 
 	// Register the sweeper
 	sweeper.AddTestSweepers(s)
@@ -57,13 +63,17 @@ func listAndActionComputeRouter(action sweeper.ResourceAction) error {
 	t := &testing.T{}
 	billingId := envvar.GetTestBillingAccountFromEnv(t)
 	// Build URL substitution maps individually to ensure proper formatting
-	intermediateValues := make([]map[string]string, 3)
+	intermediateValues := make([]map[string]string, 5)
 	intermediateValues[0] = map[string]string{}
 	intermediateValues[0]["region"] = "us-central1"
 	intermediateValues[1] = map[string]string{}
 	intermediateValues[1]["region"] = "us-east1"
 	intermediateValues[2] = map[string]string{}
 	intermediateValues[2]["region"] = "us-east4"
+	intermediateValues[3] = map[string]string{}
+	intermediateValues[3]["region"] = "us-west1"
+	intermediateValues[4] = map[string]string{}
+	intermediateValues[4]["region"] = "us-west2"
 
 	// Create configs from intermediate values
 	for _, values := range intermediateValues {

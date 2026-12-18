@@ -148,6 +148,11 @@ func ResourceDialogflowKnowledgeBase() *schema.Resource {
 				Optional:    true,
 				Description: `Language which represents the KnowledgeBase. When the KnowledgeBase is created/updated, expect this to be present for non en-us languages. When unspecified, the default language code en-us applies.`,
 			},
+			"knowledge_base_id": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `The ID of the knowledge base.`,
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -627,6 +632,11 @@ func flattenDialogflowKnowledgeBaseLanguageCode(v interface{}, d *schema.Resourc
 	return v
 }
 
+func flattenDialogflowKnowledgeBaseKnowledgeBaseId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	parts := strings.Split(d.Get("name").(string), "/")
+	return parts[len(parts)-1]
+}
+
 func expandDialogflowKnowledgeBaseDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -653,6 +663,9 @@ func ResourceDialogflowKnowledgeBaseFlatten(d *schema.ResourceData, meta interfa
 		return fmt.Errorf("Error reading KnowledgeBase: %s", err)
 	}
 	if err = d.Set("language_code", flattenDialogflowKnowledgeBaseLanguageCode(res["languageCode"], d, config)); err != nil {
+		return fmt.Errorf("Error reading KnowledgeBase: %s", err)
+	}
+	if err = d.Set("knowledge_base_id", flattenDialogflowKnowledgeBaseKnowledgeBaseId(res["knowledgeBaseId"], d, config)); err != nil {
 		return fmt.Errorf("Error reading KnowledgeBase: %s", err)
 	}
 

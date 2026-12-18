@@ -66,6 +66,7 @@ fields:
     - field: patch_deployment_id
       provider_only: true
     - api_field: recurringSchedule.endTime
+    - api_field: recurringSchedule.frequency
     - api_field: recurringSchedule.lastExecuteTime
     - api_field: recurringSchedule.monthly.monthDay
     - api_field: recurringSchedule.monthly.weekDayOfMonth.dayOfWeek

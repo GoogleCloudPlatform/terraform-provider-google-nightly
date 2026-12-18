@@ -64,14 +64,27 @@ func TestAccWorkstationsWorkstationCluster_workstationClusterBasicExample(t *tes
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
+		"location":                 envvar.GetTestRegionFromEnv(),
 		"annotation_value":         "value-one",
+		"http2_enabled":            true,
 		"label_value":              "key",
 		"workstation_cluster_name": "tf-test-workstation-cluster" + randomSuffix,
 		"random_suffix":            randomSuffix,
 	}
 
 	context_1 := map[string]interface{}{
+		"location":                 envvar.GetTestRegionFromEnv(),
+		"annotation_value":         "value-one",
+		"http2_enabled":            false,
+		"label_value":              "key",
+		"workstation_cluster_name": "tf-test-workstation-cluster" + randomSuffix,
+		"random_suffix":            randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"location":                 envvar.GetTestRegionFromEnv(),
 		"annotation_value":         "value-updated",
+		"http2_enabled":            nil,
 		"label_value":              "updated-key",
 		"workstation_cluster_name": "tf-test-workstation-cluster" + randomSuffix,
 		"random_suffix":            randomSuffix,
@@ -117,6 +130,26 @@ func TestAccWorkstationsWorkstationCluster_workstationClusterBasicExample(t *tes
 				ExpectNonEmptyPlan: true,
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
+			{
+				Config: testAccWorkstationsWorkstationCluster_workstationClusterBasicExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_workstations_workstation_cluster.default", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_workstations_workstation_cluster.default",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"annotations", "labels", "location", "tags", "terraform_labels", "workstation_cluster_id"},
+			},
+			{
+				ResourceName:       "google_workstations_workstation_cluster.default",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
 		},
 	})
 }
@@ -127,7 +160,11 @@ resource "google_workstations_workstation_cluster" "default" {
   workstation_cluster_id = "%{workstation_cluster_name}"
   network                = google_compute_network.default.id
   subnetwork             = google_compute_subnetwork.default.id
-  location               = "us-west4"
+  location               = "%{location}"
+
+  gateway_config {
+    http2_enabled = %{http2_enabled}
+  }
 
   labels = {
     "label" = "%{label_value}"
@@ -149,7 +186,7 @@ resource "google_compute_network" "default" {
 resource "google_compute_subnetwork" "default" {
   name          = "%{workstation_cluster_name}"
   ip_cidr_range = "10.0.0.0/24"
-  region        = "us-west4"
+  region        = "%{location}"
   network       = google_compute_network.default.name
 }
 `, context)
@@ -381,12 +418,19 @@ func testAccCheckWorkstationsWorkstationClusterDestroyProducer(t *testing.T) fun
 			}
 
 			config := acctest.GoogleProviderConfig(t)
-			url, err := tpgresource.ReplaceVarsForTest(config, rs, transport_tpg.BaseUrl(workstations.Product, config)+"projects/{{project}}/locations/{{location}}/workstationClusters/{{workstation_cluster_id}}")
+			baseUrl := transport_tpg.BaseUrl(workstations.Product, config)
+			if strings.Contains(baseUrl, "{{location}}") {
+				regionalVal, err := tpgresource.ReplaceVarsForTest(config, rs, "{{location}}")
+				if err != nil {
+					return err
+				}
+				if regionalVal == "" {
+					return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", baseUrl)
+				}
+			}
+			url, err := tpgresource.ReplaceVarsForTest(config, rs, baseUrl+"projects/{{project}}/locations/{{location}}/workstationClusters/{{workstation_cluster_id}}")
 			if err != nil {
 				return err
-			}
-			if strings.Contains(url, "{{location}}") {
-				return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", url)
 			}
 
 			billingProject := ""

@@ -107,24 +107,80 @@ func TestAccApihubApi_apihubApiFullExample(t *testing.T) {
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
-		"api_id":        "tf-test-example-api-full" + randomSuffix,
-		"project":       BootstrapApihubInstanceProject(t),
-		"random_suffix": randomSuffix,
+		"api_functional_requirements_uri": "https://example.com/functional/v1",
+		"api_id":                          "tf-test-example-api-full" + randomSuffix,
+		"api_requirements_uri":            "https://example.com/requirements/v1",
+		"api_style":                       "rest",
+		"api_technical_requirements_uri":  "https://example.com/technical/v1",
+		"business_unit":                   "example-business-unit",
+		"description":                     "Initial API description",
+		"display_name":                    "Example API",
+		"documentation_uri":               "https://example.com/docs/v1",
+		"enum_attr_id":                    "tf-test-api-enum-attr" + randomSuffix,
+		"enum_attr_value":                 "val-1",
+		"fingerprint_prefix":              "fp-1",
+		"json_attr_id":                    "tf-test-api-json-attr" + randomSuffix,
+		"json_attr_tier":                  "gold",
+		"maturity_level":                  "level-1",
+		"owner_display_name":              "API Team",
+		"owner_email":                     "api-team@example.com",
+		"project":                         BootstrapApihubInstanceProject(t),
+		"service_type":                    "code",
+		"string_attr_id":                  "tf-test-api-string-attr" + randomSuffix,
+		"string_attr_value":               "string-val-1",
+		"target_user":                     "internal",
+		"team":                            "example-team",
+		"uri_attr_id":                     "tf-test-api-uri-attr" + randomSuffix,
+		"uri_attr_value":                  "https://example.com/attr/v1",
+		"random_suffix":                   randomSuffix,
 	}
 
 	context_1 := map[string]interface{}{
-		"api_id":        "tf-test-example-api-full" + randomSuffix,
-		"project":       BootstrapApihubInstanceProject(t),
-		"random_suffix": randomSuffix,
+		"api_functional_requirements_uri": "https://example.com/functional/v2",
+		"api_id":                          "tf-test-example-api-full" + randomSuffix,
+		"api_requirements_uri":            "https://example.com/requirements/v2",
+		"api_style":                       "grpc",
+		"api_technical_requirements_uri":  "https://example.com/technical/v2",
+		"business_unit":                   "example-business-unit-2",
+		"description":                     "Updated API description",
+		"display_name":                    "Example API Updated",
+		"documentation_uri":               "https://example.com/docs/v2",
+		"enum_attr_id":                    "tf-test-api-enum-attr" + randomSuffix,
+		"enum_attr_value":                 "val-2",
+		"fingerprint_prefix":              "fp-2",
+		"json_attr_id":                    "tf-test-api-json-attr" + randomSuffix,
+		"json_attr_tier":                  "platinum",
+		"maturity_level":                  "level-2",
+		"owner_display_name":              "Platform Team",
+		"owner_email":                     "platform-team@example.com",
+		"project":                         BootstrapApihubInstanceProject(t),
+		"service_type":                    "agent",
+		"string_attr_id":                  "tf-test-api-string-attr" + randomSuffix,
+		"string_attr_value":               "string-val-2",
+		"target_user":                     "partner",
+		"team":                            "example-team-2",
+		"uri_attr_id":                     "tf-test-api-uri-attr" + randomSuffix,
+		"uri_attr_value":                  "https://example.com/attr/v2",
+		"random_suffix":                   randomSuffix,
 	}
 
 	context_2 := map[string]interface{}{
+		"api_id":         "tf-test-example-api-full" + randomSuffix,
+		"enum_attr_id":   "tf-test-api-enum-attr" + randomSuffix,
+		"json_attr_id":   "tf-test-api-json-attr" + randomSuffix,
+		"project":        BootstrapApihubInstanceProject(t),
+		"string_attr_id": "tf-test-api-string-attr" + randomSuffix,
+		"random_suffix":  randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
 		"api_id":        "tf-test-example-api-full" + randomSuffix,
+		"json_attr_id":  "tf-test-api-json-attr" + randomSuffix,
 		"project":       BootstrapApihubInstanceProject(t),
 		"random_suffix": randomSuffix,
 	}
 
-	context_3 := map[string]interface{}{
+	context_4 := map[string]interface{}{
 		"api_id":        "tf-test-example-api-full" + randomSuffix,
 		"project":       BootstrapApihubInstanceProject(t),
 		"random_suffix": randomSuffix,
@@ -151,7 +207,7 @@ func TestAccApihubApi_apihubApiFullExample(t *testing.T) {
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccApihubApi_apihubApiFullUpdateExample(context_1),
+				Config: testAccApihubApi_apihubApiFullExample(context_1),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_apihub_api.default", plancheck.ResourceActionUpdate),
@@ -191,7 +247,27 @@ func TestAccApihubApi_apihubApiFullExample(t *testing.T) {
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccApihubApi_apihubApiFullMinimalExample(context_3),
+				Config: testAccApihubApi_apihubApiFullUnsetAttrsExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_apihub_api.default", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_apihub_api.default",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"api_id", "location"},
+			},
+			{
+				ResourceName:       "google_apihub_api.default",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccApihubApi_apihubApiBasicExample(context_4),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_apihub_api.default", plancheck.ResourceActionUpdate),
@@ -216,43 +292,169 @@ func TestAccApihubApi_apihubApiFullExample(t *testing.T) {
 
 func testAccApihubApi_apihubApiFullExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
+resource "google_apihub_attribute" "json_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{json_attr_id}"
+  display_name = "API JSON Attribute"
+  scope        = "API"
+  data_type    = "JSON"
+}
+
+resource "google_apihub_attribute" "enum_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{enum_attr_id}"
+  display_name = "API Enum Attribute"
+  scope        = "API"
+  data_type    = "ENUM"
+
+  allowed_values {
+    id           = "val-1"
+    display_name = "Value 1"
+  }
+
+  allowed_values {
+    id           = "val-2"
+    display_name = "Value 2"
+  }
+
+  depends_on = [google_apihub_attribute.json_attr]
+}
+
+resource "google_apihub_attribute" "string_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{string_attr_id}"
+  display_name = "API String Attribute"
+  scope        = "API"
+  data_type    = "STRING"
+
+  depends_on = [google_apihub_attribute.enum_attr]
+}
+
+resource "google_apihub_attribute" "uri_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{uri_attr_id}"
+  display_name = "API URI Attribute"
+  scope        = "API"
+  data_type    = "URI"
+
+  depends_on = [google_apihub_attribute.string_attr]
+}
+
 resource "google_apihub_api" "default" {
   project      = "%{project}"
   location     = "us-central1"
   api_id       = "%{api_id}"
-  display_name = "Example API"
-  description  = "Initial API description"
-  fingerprint  = "fp-1-%{api_id}"
+  display_name = "%{display_name}"
+  description  = "%{description}"
+  fingerprint  = "%{fingerprint_prefix}-%{api_id}"
 
   documentation {
-    external_uri = "https://example.com/docs/v1"
+    external_uri = "%{documentation_uri}"
   }
 
   owner {
-    display_name = "API Team"
-    email        = "api-team@example.com"
-  }
-}
-`, context)
-}
-
-func testAccApihubApi_apihubApiFullUpdateExample(context map[string]interface{}) string {
-	return acctest.Nprintf(`
-resource "google_apihub_api" "default" {
-  project      = "%{project}"
-  location     = "us-central1"
-  api_id       = "%{api_id}"
-  display_name = "Example API Updated"
-  description  = "Updated API description"
-  fingerprint  = "fp-2-%{api_id}"
-
-  documentation {
-    external_uri = "https://example.com/docs/v2"
+    display_name = "%{owner_display_name}"
+    email        = "%{owner_email}"
   }
 
-  owner {
-    display_name = "Platform Team"
-    email        = "platform-team@example.com"
+  target_user {
+    enum_values {
+      values {
+        id = "%{target_user}"
+      }
+    }
+  }
+
+  team {
+    enum_values {
+      values {
+        id = "%{team}"
+      }
+    }
+  }
+
+  business_unit {
+    enum_values {
+      values {
+        id = "%{business_unit}"
+      }
+    }
+  }
+
+  maturity_level {
+    enum_values {
+      values {
+        id = "%{maturity_level}"
+      }
+    }
+  }
+
+  api_style {
+    enum_values {
+      values {
+        id = "%{api_style}"
+      }
+    }
+  }
+
+  service_type {
+    enum_values {
+      values {
+        id = "%{service_type}"
+      }
+    }
+  }
+
+  api_requirements {
+    uri_values {
+      values = ["%{api_requirements_uri}"]
+    }
+  }
+
+  api_functional_requirements {
+    uri_values {
+      values = ["%{api_functional_requirements_uri}"]
+    }
+  }
+
+  api_technical_requirements {
+    uri_values {
+      values = ["%{api_technical_requirements_uri}"]
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.enum_attr.name
+    enum_values {
+      values {
+        id = "%{enum_attr_value}"
+      }
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.string_attr.name
+    string_values {
+      values = ["%{string_attr_value}"]
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.json_attr.name
+    json_values {
+      values = [jsonencode({ tier = "%{json_attr_tier}" })]
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.uri_attr.name
+    uri_values {
+      values = ["%{uri_attr_value}"]
+    }
   }
 }
 `, context)
@@ -260,6 +462,47 @@ resource "google_apihub_api" "default" {
 
 func testAccApihubApi_apihubApiFullUnsetExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
+resource "google_apihub_attribute" "json_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{json_attr_id}"
+  display_name = "API JSON Attribute"
+  scope        = "API"
+  data_type    = "JSON"
+}
+
+resource "google_apihub_attribute" "enum_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{enum_attr_id}"
+  display_name = "API Enum Attribute"
+  scope        = "API"
+  data_type    = "ENUM"
+
+  allowed_values {
+    id           = "val-1"
+    display_name = "Value 1"
+  }
+
+  allowed_values {
+    id           = "val-2"
+    display_name = "Value 2"
+  }
+
+  depends_on = [google_apihub_attribute.json_attr]
+}
+
+resource "google_apihub_attribute" "string_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{string_attr_id}"
+  display_name = "API String Attribute"
+  scope        = "API"
+  data_type    = "STRING"
+
+  depends_on = [google_apihub_attribute.enum_attr]
+}
+
 resource "google_apihub_api" "default" {
   project      = "%{project}"
   location     = "us-central1"
@@ -269,17 +512,49 @@ resource "google_apihub_api" "default" {
   owner {
     email = "platform-team@example.com"
   }
+
+  attributes {
+    attribute = google_apihub_attribute.enum_attr.name
+    enum_values {
+      values {
+        id = "val-2"
+      }
+    }
+  }
+
+  attributes {
+    attribute = google_apihub_attribute.string_attr.name
+    string_values {
+      values = ["string-val-2"]
+    }
+  }
 }
 `, context)
 }
 
-func testAccApihubApi_apihubApiFullMinimalExample(context map[string]interface{}) string {
+func testAccApihubApi_apihubApiFullUnsetAttrsExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
+resource "google_apihub_attribute" "json_attr" {
+  project      = "%{project}"
+  location     = "us-central1"
+  attribute_id = "%{json_attr_id}"
+  display_name = "API JSON Attribute"
+  scope        = "API"
+  data_type    = "JSON"
+}
+
 resource "google_apihub_api" "default" {
   project      = "%{project}"
   location     = "us-central1"
   api_id       = "%{api_id}"
   display_name = "Example API Updated"
+
+  attributes {
+    attribute = google_apihub_attribute.json_attr.name
+    json_values {
+      values = [jsonencode({ tier = "platinum" })]
+    }
+  }
 }
 `, context)
 }
@@ -295,12 +570,19 @@ func testAccCheckApihubApiDestroyProducer(t *testing.T) func(s *terraform.State)
 			}
 
 			config := acctest.GoogleProviderConfig(t)
-			url, err := tpgresource.ReplaceVarsForTest(config, rs, transport_tpg.BaseUrl(apihub.Product, config)+"projects/{{project}}/locations/{{location}}/apis/{{api_id}}")
+			baseUrl := transport_tpg.BaseUrl(apihub.Product, config)
+			if strings.Contains(baseUrl, "{{location}}") {
+				regionalVal, err := tpgresource.ReplaceVarsForTest(config, rs, "{{location}}")
+				if err != nil {
+					return err
+				}
+				if regionalVal == "" {
+					return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", baseUrl)
+				}
+			}
+			url, err := tpgresource.ReplaceVarsForTest(config, rs, baseUrl+"projects/{{project}}/locations/{{location}}/apis/{{api_id}}")
 			if err != nil {
 				return err
-			}
-			if strings.Contains(url, "{{location}}") {
-				return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", url)
 			}
 
 			billingProject := ""

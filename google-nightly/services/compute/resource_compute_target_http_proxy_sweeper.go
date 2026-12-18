@@ -38,6 +38,11 @@ func init() {
 		ListAndAction:  listAndActionComputeTargetHttpProxy,
 		DeleteFunction: testSweepComputeTargetHttpProxy,
 	}
+	// Add dependencies
+	s.Dependencies = []string{
+		"google_compute_global_forwarding_rule",
+		"google_compute_forwarding_rule",
+	}
 
 	// Register the sweeper
 	sweeper.AddTestSweepers(s)

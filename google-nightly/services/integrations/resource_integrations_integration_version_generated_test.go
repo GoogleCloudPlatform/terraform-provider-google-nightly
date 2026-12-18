@@ -93,6 +93,14 @@ func TestAccIntegrationsIntegrationVersion_integrationsIntegrationVersionBasicEx
 	context_4 := map[string]interface{}{
 		"integration_name": "tf-test-example-integration" + randomSuffix,
 		"location":         BootstrapIntegrationsClient(t, "us-east4").Region,
+		"sa1_id":           "tf-test-int-ver-sa1" + randomSuffix,
+		"sa2_id":           "tf-test-int-ver-sa2" + randomSuffix,
+		"random_suffix":    randomSuffix,
+	}
+
+	context_5 := map[string]interface{}{
+		"integration_name": "tf-test-example-integration" + randomSuffix,
+		"location":         BootstrapIntegrationsClient(t, "us-east4").Region,
 		"random_suffix":    randomSuffix,
 	}
 
@@ -177,7 +185,27 @@ func TestAccIntegrationsIntegrationVersion_integrationsIntegrationVersionBasicEx
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccIntegrationsIntegrationVersion_integrationsIntegrationVersionUnsetExample(context_4),
+				Config: testAccIntegrationsIntegrationVersion_integrationsIntegrationVersionReEnableLoggingExample(context_4),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_integrations_integration_version.example", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_integrations_integration_version.example",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"integration", "location"},
+			},
+			{
+				ResourceName:       "google_integrations_integration_version.example",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccIntegrationsIntegrationVersion_integrationsIntegrationVersionUnsetExample(context_5),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_integrations_integration_version.example", plancheck.ResourceActionUpdate),
@@ -278,11 +306,36 @@ resource "google_service_account" "sa2" {
 }
 
 resource "google_integrations_integration_version" "example" {
+  location                = "%{location}"
+  integration             = "%{integration_name}"
+  enable_variable_masking = true
+
+  cloud_logging_details {
+    enable_cloud_logging = false
+  }
+}
+`, context)
+}
+
+func testAccIntegrationsIntegrationVersion_integrationsIntegrationVersionReEnableLoggingExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_service_account" "sa1" {
+  account_id   = "%{sa1_id}"
+  display_name = "Integration Version Service Account"
+}
+
+resource "google_service_account" "sa2" {
+  account_id   = "%{sa2_id}"
+  display_name = "Integration Version Service Account 2"
+}
+
+resource "google_integrations_integration_version" "example" {
   location    = "%{location}"
   integration = "%{integration_name}"
 
   cloud_logging_details {
-    enable_cloud_logging = false
+    cloud_logging_severity = "INFO"
+    enable_cloud_logging   = true
   }
 }
 `, context)

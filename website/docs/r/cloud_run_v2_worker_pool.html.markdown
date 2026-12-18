@@ -962,6 +962,11 @@ When the field is set to false, deleting the WorkerPool is allowed.
   Startup probe of application within the container. All other probes are disabled if a startup probe is provided, until it succeeds. Container will not be added to service endpoints if the probe fails.
   Structure is [documented below](#nested_template_containers_startup_probe).
 
+* `build_info` -
+  (Output)
+  The build info of the container image.
+  Structure is [documented below](#nested_template_containers_build_info).
+
 
 <a name="nested_template_containers_env"></a>The `env` block supports:
 
@@ -1168,6 +1173,16 @@ When the field is set to false, deleting the WorkerPool is allowed.
 * `service` -
   (Optional)
   Optional. Service is the name of the service to place in the gRPC HealthCheckRequest (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md ). If this is not specified, the default behavior is defined by gRPC
+
+<a name="nested_template_containers_build_info"></a>The `build_info` block contains:
+
+* `function_target` -
+  (Output)
+  Entry point of the function when the image is a Cloud Run function.
+
+* `source_location` -
+  (Output)
+  Source code location of the image.
 
 <a name="nested_template_volumes"></a>The `volumes` block supports:
 

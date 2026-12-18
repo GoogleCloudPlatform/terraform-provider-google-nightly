@@ -141,11 +141,23 @@ func TestAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneEx
 	}
 
 	context_2 := map[string]interface{}{
+		"graceful_decommission_timeout":  "60s",
+		"label_env":                      "prod",
+		"name":                           "tf-test-dataproc-policy" + randomSuffix,
+		"remove_only_idle_workers":       true,
+		"scale_down_factor":              "0.2",
+		"scale_down_min_worker_fraction": "0.2",
+		"scale_up_factor":                "0.8",
+		"scale_up_min_worker_fraction":   "0.2",
+		"random_suffix":                  randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
 		"name":          "tf-test-dataproc-policy" + randomSuffix,
 		"random_suffix": randomSuffix,
 	}
 
-	context_3 := map[string]interface{}{
+	context_4 := map[string]interface{}{
 		"name":          "tf-test-dataproc-policy" + randomSuffix,
 		"random_suffix": randomSuffix,
 	}
@@ -191,7 +203,7 @@ func TestAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneEx
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneUnsetExample(context_2),
+				Config: testAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneExample(context_2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_dataproc_autoscaling_policy.basic", plancheck.ResourceActionUpdate),
@@ -211,7 +223,27 @@ func TestAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneEx
 				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
 			},
 			{
-				Config: testAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneUnsetConfigExample(context_3),
+				Config: testAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneUnsetExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_dataproc_autoscaling_policy.basic", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_dataproc_autoscaling_policy.basic",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"labels", "location", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_dataproc_autoscaling_policy.basic",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccDataprocAutoscalingPolicy_dataprocAutoscalingPolicySparkStandaloneUnsetConfigExample(context_4),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_dataproc_autoscaling_policy.basic", plancheck.ResourceActionUpdate),

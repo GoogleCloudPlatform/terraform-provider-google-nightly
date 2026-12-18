@@ -38,6 +38,12 @@ func init() {
 		ListAndAction:  listAndActionComputeHttpHealthCheck,
 		DeleteFunction: testSweepComputeHttpHealthCheck,
 	}
+	// Add dependencies
+	s.Dependencies = []string{
+		"google_compute_backend_service",
+		"google_compute_region_backend_service",
+		"ComputeTargetPool",
+	}
 
 	// Register the sweeper
 	sweeper.AddTestSweepers(s)

@@ -107,6 +107,9 @@ In addition to the arguments listed above, the following computed attributes are
   The knowledge base resource name.
   Format: `projects/<Project ID>/locations/<Location ID>/knowledgeBases/<Knowledge Base ID>`.
 
+* `knowledge_base_id` -
+  The ID of the knowledge base.
+
 
 ## Timeouts
 

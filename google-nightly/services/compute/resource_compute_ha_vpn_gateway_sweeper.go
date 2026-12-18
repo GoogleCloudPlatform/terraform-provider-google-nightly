@@ -38,6 +38,10 @@ func init() {
 		ListAndAction:  listAndActionComputeHaVpnGateway,
 		DeleteFunction: testSweepComputeHaVpnGateway,
 	}
+	// Add dependencies
+	s.Dependencies = []string{
+		"google_compute_vpn_tunnel",
+	}
 
 	// Register the sweeper
 	sweeper.AddTestSweepers(s)

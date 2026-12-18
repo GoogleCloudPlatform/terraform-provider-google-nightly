@@ -38,6 +38,14 @@ func init() {
 		ListAndAction:  listAndActionComputeNetworkAttachment,
 		DeleteFunction: testSweepComputeNetworkAttachment,
 	}
+	// Add dependencies
+	s.Dependencies = []string{
+		"google_database_migration_service_private_connection",
+		"google_network_services_agent_gateway",
+		"google_network_services_agent_connectivity_template",
+		"google_datastream_private_connection",
+		"ComputeInstance",
+	}
 
 	// Register the sweeper
 	sweeper.AddTestSweepers(s)
@@ -57,11 +65,15 @@ func listAndActionComputeNetworkAttachment(action sweeper.ResourceAction) error 
 	t := &testing.T{}
 	billingId := envvar.GetTestBillingAccountFromEnv(t)
 	// Build URL substitution maps individually to ensure proper formatting
-	intermediateValues := make([]map[string]string, 2)
+	intermediateValues := make([]map[string]string, 4)
 	intermediateValues[0] = map[string]string{}
 	intermediateValues[0]["region"] = "us-east1"
 	intermediateValues[1] = map[string]string{}
 	intermediateValues[1]["region"] = "us-central1"
+	intermediateValues[2] = map[string]string{}
+	intermediateValues[2]["region"] = "us-west1"
+	intermediateValues[3] = map[string]string{}
+	intermediateValues[3]["region"] = "us-west2"
 
 	// Create configs from intermediate values
 	for _, values := range intermediateValues {

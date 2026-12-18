@@ -412,7 +412,7 @@ func TestAccDiscoveryEngineDataConnector_discoveryengineDataconnectorMsftGoogleM
 				ResourceName:            "google_discovery_engine_data_connector.msft_google_managed",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"action_state", "auto_run_disabled", "collection_display_name", "collection_id", "errors", "incremental_sync_disabled", "location", "state", "sync_mode", "update_time"},
+				ImportStateVerifyIgnore: []string{"action_config.0.action_params", "action_config.0.json_action_params", "action_state", "auto_run_disabled", "collection_display_name", "collection_id", "errors", "incremental_sync_disabled", "json_params", "location", "state", "sync_mode", "update_time"},
 			},
 			{
 				ResourceName:       "google_discovery_engine_data_connector.msft_google_managed",
@@ -482,12 +482,19 @@ func testAccCheckDiscoveryEngineDataConnectorDestroyProducer(t *testing.T) func(
 			}
 
 			config := acctest.GoogleProviderConfig(t)
-			url, err := tpgresource.ReplaceVarsForTest(config, rs, transport_tpg.BaseUrl(discoveryengine.Product, config)+"projects/{{project}}/locations/{{location}}/collections/{{collection_id}}/dataConnector")
+			baseUrl := transport_tpg.BaseUrl(discoveryengine.Product, config)
+			if strings.Contains(baseUrl, "{{location}}") {
+				regionalVal, err := tpgresource.ReplaceVarsForTest(config, rs, "{{location}}")
+				if err != nil {
+					return err
+				}
+				if regionalVal == "" {
+					return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", baseUrl)
+				}
+			}
+			url, err := tpgresource.ReplaceVarsForTest(config, rs, baseUrl+"projects/{{project}}/locations/{{location}}/collections/{{collection_id}}/dataConnector")
 			if err != nil {
 				return err
-			}
-			if strings.Contains(url, "{{location}}") {
-				return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", url)
 			}
 
 			billingProject := ""

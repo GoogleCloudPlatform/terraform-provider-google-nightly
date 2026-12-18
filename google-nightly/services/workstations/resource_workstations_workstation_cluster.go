@@ -198,6 +198,22 @@ When 'workstation_authorization_url' and 'workstation_launch_url' are unset, thi
 					},
 				},
 			},
+			"gateway_config": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				Description: `Configuration options for Cluster HTTP Gateway.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"http2_enabled": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: `Whether HTTP/2 is enabled for this workstation cluster. Defaults to false.`,
+						},
+					},
+				},
+			},
 			"labels": {
 				Type:     schema.TypeMap,
 				Optional: true,
@@ -321,6 +337,11 @@ Workstation VMs need access to this IP address to work with the service, so make
 				Description: `Whether this resource is in degraded mode, in which case it may require user action to restore full functionality.
 Details can be found in the conditions field.`,
 			},
+			"delete_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Time when this workstation cluster was soft-deleted.`,
+			},
 			"effective_annotations": {
 				Type:        schema.TypeMap,
 				Computed:    true,
@@ -344,6 +365,11 @@ May be sent on update and delete requests to ensure that the client has an up-to
 				Computed:    true,
 				Description: `The name of the cluster resource.`,
 			},
+			"reconciling": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Indicates whether this workstation cluster is currently being updated to match its intended state.`,
+			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
 				Computed: true,
@@ -355,6 +381,11 @@ May be sent on update and delete requests to ensure that the client has an up-to
 				Type:        schema.TypeString,
 				Computed:    true,
 				Description: `The system-generated UID of the resource.`,
+			},
+			"update_time": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Time when this workstation cluster was most recently updated.`,
 			},
 			"project": {
 				Type:     schema.TypeString,
@@ -440,6 +471,12 @@ func resourceWorkstationsWorkstationClusterCreate(d *schema.ResourceData, meta i
 		return err
 	} else if v, ok := d.GetOkExists("domain_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(domainConfigProp)) && (ok || !reflect.DeepEqual(v, domainConfigProp)) {
 		obj["domainConfig"] = domainConfigProp
+	}
+	gatewayConfigProp, err := expandWorkstationsWorkstationClusterGatewayConfig(d.Get("gateway_config"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("gateway_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(gatewayConfigProp)) && (ok || !reflect.DeepEqual(v, gatewayConfigProp)) {
+		obj["gatewayConfig"] = gatewayConfigProp
 	}
 	tagsProp, err := expandWorkstationsWorkstationClusterTags(d.Get("tags"), d, config)
 	if err != nil {
@@ -725,6 +762,12 @@ func resourceWorkstationsWorkstationClusterUpdate(d *schema.ResourceData, meta i
 	} else if v, ok := d.GetOkExists("domain_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, domainConfigProp)) {
 		obj["domainConfig"] = domainConfigProp
 	}
+	gatewayConfigProp, err := expandWorkstationsWorkstationClusterGatewayConfig(d.Get("gateway_config"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("gateway_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, gatewayConfigProp)) {
+		obj["gatewayConfig"] = gatewayConfigProp
+	}
 	effectiveLabelsProp, err := expandWorkstationsWorkstationClusterEffectiveLabels(d.Get("effective_labels"), d, config)
 	if err != nil {
 		return err
@@ -776,6 +819,10 @@ func resourceWorkstationsWorkstationClusterUpdate(d *schema.ResourceData, meta i
 
 	if d.HasChange("domain_config") {
 		updateMask = append(updateMask, "domainConfig")
+	}
+
+	if d.HasChange("gateway_config") {
+		updateMask = append(updateMask, "gatewayConfig.http2Enabled")
 	}
 
 	if d.HasChange("effective_labels") {
@@ -968,6 +1015,10 @@ func flattenWorkstationsWorkstationClusterConsoleBaseUrl(v interface{}, d *schem
 	return v
 }
 
+func flattenWorkstationsWorkstationClusterReconciling(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenWorkstationsWorkstationClusterDegraded(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
@@ -992,6 +1043,14 @@ func flattenWorkstationsWorkstationClusterEtag(v interface{}, d *schema.Resource
 }
 
 func flattenWorkstationsWorkstationClusterCreateTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenWorkstationsWorkstationClusterUpdateTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenWorkstationsWorkstationClusterDeleteTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -1045,6 +1104,28 @@ func flattenWorkstationsWorkstationClusterDomainConfig(v interface{}, d *schema.
 }
 func flattenWorkstationsWorkstationClusterDomainConfigDomain(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
+}
+
+func flattenWorkstationsWorkstationClusterGatewayConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	transformed := make(map[string]interface{})
+
+	// Defaults for when no value is provided by API.
+	transformed["http2_enabled"] = false
+
+	if v == nil {
+		return []interface{}{transformed}
+	}
+
+	original, ok := v.(map[string]interface{})
+	if !ok {
+		return []interface{}{transformed}
+	}
+
+	if original["http2Enabled"] != nil {
+		transformed["http2_enabled"] = original["http2Enabled"]
+	}
+
+	return []interface{}{transformed}
 }
 
 func flattenWorkstationsWorkstationClusterConditions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -1228,6 +1309,32 @@ func expandWorkstationsWorkstationClusterDomainConfigDomain(v interface{}, d tpg
 	return v, nil
 }
 
+func expandWorkstationsWorkstationClusterGatewayConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedHttp2Enabled, err := expandWorkstationsWorkstationClusterGatewayConfigHttp2Enabled(original["http2_enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["http2Enabled"] = transformedHttp2Enabled
+	}
+
+	return transformed, nil
+}
+
+func expandWorkstationsWorkstationClusterGatewayConfigHttp2Enabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandWorkstationsWorkstationClusterTags(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]string, error) {
 	if v == nil {
 		return map[string]string{}, nil
@@ -1294,6 +1401,9 @@ func ResourceWorkstationsWorkstationClusterFlatten(d *schema.ResourceData, meta 
 	if err = d.Set("console_base_url", flattenWorkstationsWorkstationClusterConsoleBaseUrl(res["consoleBaseUrl"], d, config)); err != nil {
 		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
 	}
+	if err = d.Set("reconciling", flattenWorkstationsWorkstationClusterReconciling(res["reconciling"], d, config)); err != nil {
+		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
+	}
 	if err = d.Set("degraded", flattenWorkstationsWorkstationClusterDegraded(res["degraded"], d, config)); err != nil {
 		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
 	}
@@ -1306,10 +1416,19 @@ func ResourceWorkstationsWorkstationClusterFlatten(d *schema.ResourceData, meta 
 	if err = d.Set("create_time", flattenWorkstationsWorkstationClusterCreateTime(res["createTime"], d, config)); err != nil {
 		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
 	}
+	if err = d.Set("update_time", flattenWorkstationsWorkstationClusterUpdateTime(res["updateTime"], d, config)); err != nil {
+		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
+	}
+	if err = d.Set("delete_time", flattenWorkstationsWorkstationClusterDeleteTime(res["deleteTime"], d, config)); err != nil {
+		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
+	}
 	if err = d.Set("private_cluster_config", flattenWorkstationsWorkstationClusterPrivateClusterConfig(res["privateClusterConfig"], d, config)); err != nil {
 		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
 	}
 	if err = d.Set("domain_config", flattenWorkstationsWorkstationClusterDomainConfig(res["domainConfig"], d, config)); err != nil {
+		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
+	}
+	if err = d.Set("gateway_config", flattenWorkstationsWorkstationClusterGatewayConfig(res["gatewayConfig"], d, config)); err != nil {
 		return fmt.Errorf("Error reading WorkstationCluster: %s", err)
 	}
 	if err = d.Set("conditions", flattenWorkstationsWorkstationClusterConditions(res["conditions"], d, config)); err != nil {

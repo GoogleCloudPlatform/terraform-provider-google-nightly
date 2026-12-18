@@ -79,6 +79,14 @@ func TestAccDiscoveryEngineWidgetConfig_discoveryengineWidgetconfigBasicExample(
 	context_2 := map[string]interface{}{
 		"data_store_id":       "tf-test-data-store-id" + randomSuffix,
 		"display_name":        "updated-widget-config",
+		"enable_result_score": false,
+		"engine_id":           "tf-test-engine-id" + randomSuffix,
+		"random_suffix":       randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
+		"data_store_id":       "tf-test-data-store-id" + randomSuffix,
+		"display_name":        "default-widget-config",
 		"enable_result_score": nil,
 		"engine_id":           "tf-test-engine-id" + randomSuffix,
 		"random_suffix":       randomSuffix,
@@ -125,6 +133,26 @@ func TestAccDiscoveryEngineWidgetConfig_discoveryengineWidgetconfigBasicExample(
 			},
 			{
 				Config: testAccDiscoveryEngineWidgetConfig_discoveryengineWidgetconfigBasicExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_discovery_engine_widget_config.basic", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_discovery_engine_widget_config.basic",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"collection_id", "engine_id", "location", "widget_config_id"},
+			},
+			{
+				ResourceName:       "google_discovery_engine_widget_config.basic",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccDiscoveryEngineWidgetConfig_discoveryengineWidgetconfigBasicExample(context_3),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("google_discovery_engine_widget_config.basic", plancheck.ResourceActionUpdate),

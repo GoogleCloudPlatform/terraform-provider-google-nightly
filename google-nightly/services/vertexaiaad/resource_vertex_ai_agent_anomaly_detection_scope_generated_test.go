@@ -57,8 +57,7 @@ var (
 	_ = vertexaiaad.Product
 )
 
-func TestAccVertexAiAadAgentAnomalyDetectionScope_vertexAiAgentAnomalyDetectionScopeBasicExample(t *testing.T) {
-	t.Parallel()
+func testAccVertexAiAadAgentAnomalyDetectionScope_vertexAiAgentAnomalyDetectionScopeBasicExampleTest(t *testing.T) {
 	resourcemanager.BootstrapIamMembers(t, []resourcemanager.IamMember{
 		{
 			Member: "serviceAccount:service-{project_number}@gcp-sa-aiplatform.iam.gserviceaccount.com",
@@ -134,6 +133,82 @@ data "google_project" "project" {
 `, context)
 }
 
+func testAccVertexAiAadAgentAnomalyDetectionScope_vertexAiAgentAnomalyDetectionScopeAutoEnrollFalseExampleTest(t *testing.T) {
+	resourcemanager.BootstrapIamMembers(t, []resourcemanager.IamMember{
+		{
+			Member: "serviceAccount:service-{project_number}@gcp-sa-aiplatform.iam.gserviceaccount.com",
+			Role:   "roles/logging.configWriter",
+		},
+		{
+			Member: "serviceAccount:service-{project_number}@gcp-sa-aiplatform.iam.gserviceaccount.com",
+			Role:   "roles/cloudkms.cryptoKeyEncrypterDecrypter",
+		},
+	})
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"kms_key_name":  kms.BootstrapKMSKeyInLocation(t, "us").CryptoKey.Name,
+		"log_bucket_id": "tf-test-aad-log-bucket" + randomSuffix,
+		"scope_id":      "tf-test-agent-anomaly-detection-scope" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckVertexAiAadAgentAnomalyDetectionScopeDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVertexAiAadAgentAnomalyDetectionScope_vertexAiAgentAnomalyDetectionScopeAutoEnrollFalseExample(context),
+			},
+			{
+				ResourceName:            "google_vertex_ai_agent_anomaly_detection_scope.scope",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"agent_anomaly_detection_scope_id", "region"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_agent_anomaly_detection_scope.scope",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccVertexAiAadAgentAnomalyDetectionScope_vertexAiAgentAnomalyDetectionScopeAutoEnrollFalseExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_logging_project_bucket_config" "%{log_bucket_id}" {
+  project          = data.google_project.project.project_id
+  location         = "us"
+  retention_days   = 30
+  bucket_id        = "%{log_bucket_id}"
+  enable_analytics = true
+}
+
+resource "google_vertex_ai_agent_anomaly_detection_scope" "scope" {
+  region                           = "us"
+  agent_anomaly_detection_scope_id = "%{scope_id}"
+  display_name                     = "Basic AAD scope"
+  auto_enroll                      = false
+  log_buckets = [
+    google_logging_project_bucket_config.%{log_bucket_id}.id,
+  ]
+  observability_buckets = [
+    "projects/${data.google_project.project.project_id}/locations/us/buckets/_Trace/datasets/Spans",
+  ]
+  encryption_spec {
+    kms_key_name = "%{kms_key_name}"
+  }
+}
+
+data "google_project" "project" {
+}
+`, context)
+}
+
 func testAccCheckVertexAiAadAgentAnomalyDetectionScopeDestroyProducer(t *testing.T) func(s *terraform.State) error {
 	return func(s *terraform.State) error {
 		for name, rs := range s.RootModule().Resources {
@@ -145,12 +220,19 @@ func testAccCheckVertexAiAadAgentAnomalyDetectionScopeDestroyProducer(t *testing
 			}
 
 			config := acctest.GoogleProviderConfig(t)
-			url, err := tpgresource.ReplaceVarsForTest(config, rs, transport_tpg.BaseUrl(vertexaiaad.Product, config)+"projects/{{project}}/locations/{{region}}/agentAnomalyDetectionScopes/{{agent_anomaly_detection_scope_id}}")
+			baseUrl := transport_tpg.BaseUrl(vertexaiaad.Product, config)
+			if strings.Contains(baseUrl, "{{region}}") {
+				regionalVal, err := tpgresource.ReplaceVarsForTest(config, rs, "{{region}}")
+				if err != nil {
+					return err
+				}
+				if regionalVal == "" {
+					return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", baseUrl)
+				}
+			}
+			url, err := tpgresource.ReplaceVarsForTest(config, rs, baseUrl+"projects/{{project}}/locations/{{region}}/agentAnomalyDetectionScopes/{{agent_anomaly_detection_scope_id}}")
 			if err != nil {
 				return err
-			}
-			if strings.Contains(url, "{{region}}") {
-				return fmt.Errorf("failed to qualify endpoint for a resource with a regionalized endpoint %s", url)
 			}
 
 			billingProject := ""

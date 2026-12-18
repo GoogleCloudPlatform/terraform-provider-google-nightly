@@ -8,6 +8,7 @@ api_version: v2beta1
 api_resource_type_kind: KnowledgeBase
 fields:
     - api_field: displayName
+    - api_field: knowledgeBaseId
     - api_field: languageCode
     - field: location
       provider_only: true

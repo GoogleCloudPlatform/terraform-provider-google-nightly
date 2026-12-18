@@ -159,6 +159,334 @@ numbers, hyphens ('-'), and underscores ('_').`,
 				ForceNew:    true,
 				Description: `The location of the API Hub instance, for example 'us-central1'.`,
 			},
+			"api_functional_requirements": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The API functional requirements attribute. This maps to the
+'system-api-functional-requirements' system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"uri_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The URI values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The URI values.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
+			"api_requirements": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The API requirements doc attribute. This maps to the
+'system-api-requirements' system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"uri_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The URI values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The URI values.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
+			"api_style": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The style of the API. This maps to the 'system-api-style' system-defined
+attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enum_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
+			"api_technical_requirements": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The API technical requirements attribute. This maps to the
+'system-api-technical-requirements' system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"uri_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The URI values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The URI values.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
+			"attributes": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Description: `The list of user-defined attributes associated with the API resource.
+Each block's 'attribute' key must be the full attribute resource name, in
+the format 'projects/{project}/locations/{location}/attributes/{attribute}'.
+Exactly one of 'enum_values', 'string_values', 'json_values', or
+'uri_values' must be set per attribute according to the attribute's
+'data_type'.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"attribute": {
+							Type:     schema.TypeString,
+							Required: true,
+						},
+						"enum_values": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"json_values": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The JSON values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The JSON-encoded string values.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
+						"string_values": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The string values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The string values.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
+						"uri_values": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The URI values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The URI values.`,
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			"business_unit": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The business unit owning the API. This maps to the 'system-business-unit'
+system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enum_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
 			"description": {
 				Type:        schema.TypeString,
 				Optional:    true,
@@ -187,6 +515,62 @@ numbers, hyphens ('-'), and underscores ('_').`,
 Hub instance when set. Once set, 'fingerprint' can be updated to a new
 non-empty value, but cannot be cleared via update.`,
 			},
+			"maturity_level": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The maturity level of the API. This maps to the 'system-maturity-level'
+system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enum_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
 			"owner": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -213,6 +597,174 @@ non-empty value, but cannot be cleared via update.`,
 				Description: `The selected version for the API resource, in the format
 'projects/{project}/locations/{location}/apis/{api}/versions/{version}'.
 This can be set only after the referenced version exists on the API.`,
+			},
+			"service_type": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The service type of the API. This maps to the 'system-service-type'
+system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enum_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
+			"target_user": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The target users for the API. This maps to the 'system-target-user'
+system-defined attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enum_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
+			},
+			"team": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Description: `The team owning the API. This maps to the 'system-team' system-defined
+attribute.`,
+				MaxItems: 1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enum_values": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `The enum values for the attribute.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"values": {
+										Type:        schema.TypeList,
+										Required:    true,
+										Description: `The allowed values.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"id": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The ID of the allowed value.`,
+												},
+												"description": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The detailed description of the allowed value.`,
+												},
+												"display_name": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: `The display name of the allowed value.`,
+												},
+												"immutable": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: `Whether the allowed value is immutable.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"attribute": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The name of the attribute, in the format
+'projects/{project}/locations/{location}/attributes/{attribute}'.`,
+						},
+					},
+				},
 			},
 			"create_time": {
 				Type:        schema.TypeString,
@@ -337,11 +889,71 @@ func resourceApihubApiCreate(d *schema.ResourceData, meta interface{}) error {
 	} else if v, ok := d.GetOkExists("owner"); !tpgresource.IsEmptyValue(reflect.ValueOf(ownerProp)) && (ok || !reflect.DeepEqual(v, ownerProp)) {
 		obj["owner"] = ownerProp
 	}
+	targetUserProp, err := expandApihubApiTargetUser(d.Get("target_user"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("target_user"); !tpgresource.IsEmptyValue(reflect.ValueOf(targetUserProp)) && (ok || !reflect.DeepEqual(v, targetUserProp)) {
+		obj["targetUser"] = targetUserProp
+	}
+	teamProp, err := expandApihubApiTeam(d.Get("team"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("team"); !tpgresource.IsEmptyValue(reflect.ValueOf(teamProp)) && (ok || !reflect.DeepEqual(v, teamProp)) {
+		obj["team"] = teamProp
+	}
+	businessUnitProp, err := expandApihubApiBusinessUnit(d.Get("business_unit"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("business_unit"); !tpgresource.IsEmptyValue(reflect.ValueOf(businessUnitProp)) && (ok || !reflect.DeepEqual(v, businessUnitProp)) {
+		obj["businessUnit"] = businessUnitProp
+	}
+	maturityLevelProp, err := expandApihubApiMaturityLevel(d.Get("maturity_level"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("maturity_level"); !tpgresource.IsEmptyValue(reflect.ValueOf(maturityLevelProp)) && (ok || !reflect.DeepEqual(v, maturityLevelProp)) {
+		obj["maturityLevel"] = maturityLevelProp
+	}
+	apiStyleProp, err := expandApihubApiApiStyle(d.Get("api_style"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_style"); !tpgresource.IsEmptyValue(reflect.ValueOf(apiStyleProp)) && (ok || !reflect.DeepEqual(v, apiStyleProp)) {
+		obj["apiStyle"] = apiStyleProp
+	}
+	serviceTypeProp, err := expandApihubApiServiceType(d.Get("service_type"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("service_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(serviceTypeProp)) && (ok || !reflect.DeepEqual(v, serviceTypeProp)) {
+		obj["serviceType"] = serviceTypeProp
+	}
+	attributesProp, err := expandApihubApiAttributes(d.Get("attributes"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("attributes"); !tpgresource.IsEmptyValue(reflect.ValueOf(attributesProp)) && (ok || !reflect.DeepEqual(v, attributesProp)) {
+		obj["attributes"] = attributesProp
+	}
 	selectedVersionProp, err := expandApihubApiSelectedVersion(d.Get("selected_version"), d, config)
 	if err != nil {
 		return err
 	} else if v, ok := d.GetOkExists("selected_version"); !tpgresource.IsEmptyValue(reflect.ValueOf(selectedVersionProp)) && (ok || !reflect.DeepEqual(v, selectedVersionProp)) {
 		obj["selectedVersion"] = selectedVersionProp
+	}
+	apiRequirementsProp, err := expandApihubApiApiRequirements(d.Get("api_requirements"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_requirements"); !tpgresource.IsEmptyValue(reflect.ValueOf(apiRequirementsProp)) && (ok || !reflect.DeepEqual(v, apiRequirementsProp)) {
+		obj["apiRequirements"] = apiRequirementsProp
+	}
+	apiFunctionalRequirementsProp, err := expandApihubApiApiFunctionalRequirements(d.Get("api_functional_requirements"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_functional_requirements"); !tpgresource.IsEmptyValue(reflect.ValueOf(apiFunctionalRequirementsProp)) && (ok || !reflect.DeepEqual(v, apiFunctionalRequirementsProp)) {
+		obj["apiFunctionalRequirements"] = apiFunctionalRequirementsProp
+	}
+	apiTechnicalRequirementsProp, err := expandApihubApiApiTechnicalRequirements(d.Get("api_technical_requirements"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_technical_requirements"); !tpgresource.IsEmptyValue(reflect.ValueOf(apiTechnicalRequirementsProp)) && (ok || !reflect.DeepEqual(v, apiTechnicalRequirementsProp)) {
+		obj["apiTechnicalRequirements"] = apiTechnicalRequirementsProp
 	}
 	fingerprintProp, err := expandApihubApiFingerprint(d.Get("fingerprint"), d, config)
 	if err != nil {
@@ -585,11 +1197,71 @@ func resourceApihubApiUpdate(d *schema.ResourceData, meta interface{}) error {
 	} else if v, ok := d.GetOkExists("owner"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, ownerProp)) {
 		obj["owner"] = ownerProp
 	}
+	targetUserProp, err := expandApihubApiTargetUser(d.Get("target_user"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("target_user"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, targetUserProp)) {
+		obj["targetUser"] = targetUserProp
+	}
+	teamProp, err := expandApihubApiTeam(d.Get("team"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("team"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, teamProp)) {
+		obj["team"] = teamProp
+	}
+	businessUnitProp, err := expandApihubApiBusinessUnit(d.Get("business_unit"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("business_unit"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, businessUnitProp)) {
+		obj["businessUnit"] = businessUnitProp
+	}
+	maturityLevelProp, err := expandApihubApiMaturityLevel(d.Get("maturity_level"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("maturity_level"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, maturityLevelProp)) {
+		obj["maturityLevel"] = maturityLevelProp
+	}
+	apiStyleProp, err := expandApihubApiApiStyle(d.Get("api_style"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_style"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, apiStyleProp)) {
+		obj["apiStyle"] = apiStyleProp
+	}
+	serviceTypeProp, err := expandApihubApiServiceType(d.Get("service_type"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("service_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, serviceTypeProp)) {
+		obj["serviceType"] = serviceTypeProp
+	}
+	attributesProp, err := expandApihubApiAttributes(d.Get("attributes"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("attributes"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, attributesProp)) {
+		obj["attributes"] = attributesProp
+	}
 	selectedVersionProp, err := expandApihubApiSelectedVersion(d.Get("selected_version"), d, config)
 	if err != nil {
 		return err
 	} else if v, ok := d.GetOkExists("selected_version"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, selectedVersionProp)) {
 		obj["selectedVersion"] = selectedVersionProp
+	}
+	apiRequirementsProp, err := expandApihubApiApiRequirements(d.Get("api_requirements"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_requirements"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, apiRequirementsProp)) {
+		obj["apiRequirements"] = apiRequirementsProp
+	}
+	apiFunctionalRequirementsProp, err := expandApihubApiApiFunctionalRequirements(d.Get("api_functional_requirements"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_functional_requirements"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, apiFunctionalRequirementsProp)) {
+		obj["apiFunctionalRequirements"] = apiFunctionalRequirementsProp
+	}
+	apiTechnicalRequirementsProp, err := expandApihubApiApiTechnicalRequirements(d.Get("api_technical_requirements"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("api_technical_requirements"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, apiTechnicalRequirementsProp)) {
+		obj["apiTechnicalRequirements"] = apiTechnicalRequirementsProp
 	}
 	fingerprintProp, err := expandApihubApiFingerprint(d.Get("fingerprint"), d, config)
 	if err != nil {
@@ -626,8 +1298,48 @@ func resourceApihubApiUpdate(d *schema.ResourceData, meta interface{}) error {
 		updateMask = append(updateMask, "owner")
 	}
 
+	if d.HasChange("target_user") {
+		updateMask = append(updateMask, "targetUser")
+	}
+
+	if d.HasChange("team") {
+		updateMask = append(updateMask, "team")
+	}
+
+	if d.HasChange("business_unit") {
+		updateMask = append(updateMask, "businessUnit")
+	}
+
+	if d.HasChange("maturity_level") {
+		updateMask = append(updateMask, "maturityLevel")
+	}
+
+	if d.HasChange("api_style") {
+		updateMask = append(updateMask, "apiStyle")
+	}
+
+	if d.HasChange("service_type") {
+		updateMask = append(updateMask, "serviceType")
+	}
+
+	if d.HasChange("attributes") {
+		updateMask = append(updateMask, "attributes")
+	}
+
 	if d.HasChange("selected_version") {
 		updateMask = append(updateMask, "selectedVersion")
+	}
+
+	if d.HasChange("api_requirements") {
+		updateMask = append(updateMask, "apiRequirements")
+	}
+
+	if d.HasChange("api_functional_requirements") {
+		updateMask = append(updateMask, "apiFunctionalRequirements")
+	}
+
+	if d.HasChange("api_technical_requirements") {
+		updateMask = append(updateMask, "apiTechnicalRequirements")
 	}
 
 	if d.HasChange("fingerprint") {
@@ -819,7 +1531,655 @@ func flattenApihubApiUpdateTime(v interface{}, d *schema.ResourceData, config *t
 	return v
 }
 
+func flattenApihubApiTargetUser(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiTargetUserAttribute(original["attribute"], d, config)
+	transformed["enum_values"] =
+		flattenApihubApiTargetUserEnumValues(original["enumValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiTargetUserAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTargetUserEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiTargetUserEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiTargetUserEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiTargetUserEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiTargetUserEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiTargetUserEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiTargetUserEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiTargetUserEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTargetUserEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTargetUserEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTargetUserEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTeam(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiTeamAttribute(original["attribute"], d, config)
+	transformed["enum_values"] =
+		flattenApihubApiTeamEnumValues(original["enumValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiTeamAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTeamEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiTeamEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiTeamEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiTeamEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiTeamEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiTeamEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiTeamEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiTeamEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTeamEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTeamEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiTeamEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiBusinessUnit(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiBusinessUnitAttribute(original["attribute"], d, config)
+	transformed["enum_values"] =
+		flattenApihubApiBusinessUnitEnumValues(original["enumValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiBusinessUnitAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiBusinessUnitEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiBusinessUnitEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiBusinessUnitEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiBusinessUnitEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiBusinessUnitEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiBusinessUnitEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiBusinessUnitEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiBusinessUnitEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiBusinessUnitEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiBusinessUnitEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiBusinessUnitEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiMaturityLevel(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiMaturityLevelAttribute(original["attribute"], d, config)
+	transformed["enum_values"] =
+		flattenApihubApiMaturityLevelEnumValues(original["enumValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiMaturityLevelAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiMaturityLevelEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiMaturityLevelEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiMaturityLevelEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiMaturityLevelEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiMaturityLevelEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiMaturityLevelEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiMaturityLevelEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiMaturityLevelEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiMaturityLevelEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiMaturityLevelEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiMaturityLevelEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiStyle(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiApiStyleAttribute(original["attribute"], d, config)
+	transformed["enum_values"] =
+		flattenApihubApiApiStyleEnumValues(original["enumValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiStyleAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiStyleEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiApiStyleEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiStyleEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiApiStyleEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiApiStyleEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiApiStyleEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiApiStyleEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiApiStyleEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiStyleEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiStyleEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiStyleEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiServiceType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiServiceTypeAttribute(original["attribute"], d, config)
+	transformed["enum_values"] =
+		flattenApihubApiServiceTypeEnumValues(original["enumValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiServiceTypeAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiServiceTypeEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiServiceTypeEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiServiceTypeEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiServiceTypeEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiServiceTypeEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiServiceTypeEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiServiceTypeEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiServiceTypeEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiServiceTypeEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiServiceTypeEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiServiceTypeEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.(map[string]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for k, raw := range l {
+		original := raw.(map[string]interface{})
+		transformed = append(transformed, map[string]interface{}{
+			"attribute":     k,
+			"enum_values":   flattenApihubApiAttributesEnumValues(original["enumValues"], d, config),
+			"string_values": flattenApihubApiAttributesStringValues(original["stringValues"], d, config),
+			"json_values":   flattenApihubApiAttributesJsonValues(original["jsonValues"], d, config),
+			"uri_values":    flattenApihubApiAttributesUriValues(original["uriValues"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiAttributesEnumValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiAttributesEnumValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiAttributesEnumValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"id":           flattenApihubApiAttributesEnumValuesValuesId(original["id"], d, config),
+			"display_name": flattenApihubApiAttributesEnumValuesValuesDisplayName(original["displayName"], d, config),
+			"description":  flattenApihubApiAttributesEnumValuesValuesDescription(original["description"], d, config),
+			"immutable":    flattenApihubApiAttributesEnumValuesValuesImmutable(original["immutable"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenApihubApiAttributesEnumValuesValuesId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributesEnumValuesValuesDisplayName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributesEnumValuesValuesDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributesEnumValuesValuesImmutable(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributesStringValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiAttributesStringValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiAttributesStringValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributesJsonValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiAttributesJsonValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiAttributesJsonValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiAttributesUriValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiAttributesUriValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiAttributesUriValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenApihubApiSelectedVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiRequirements(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiApiRequirementsAttribute(original["attribute"], d, config)
+	transformed["uri_values"] =
+		flattenApihubApiApiRequirementsUriValues(original["uriValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiRequirementsAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiRequirementsUriValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiApiRequirementsUriValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiRequirementsUriValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiFunctionalRequirements(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiApiFunctionalRequirementsAttribute(original["attribute"], d, config)
+	transformed["uri_values"] =
+		flattenApihubApiApiFunctionalRequirementsUriValues(original["uriValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiFunctionalRequirementsAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiFunctionalRequirementsUriValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiApiFunctionalRequirementsUriValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiFunctionalRequirementsUriValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiTechnicalRequirements(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["attribute"] =
+		flattenApihubApiApiTechnicalRequirementsAttribute(original["attribute"], d, config)
+	transformed["uri_values"] =
+		flattenApihubApiApiTechnicalRequirementsUriValues(original["uriValues"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiTechnicalRequirementsAttribute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenApihubApiApiTechnicalRequirementsUriValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["values"] =
+		flattenApihubApiApiTechnicalRequirementsUriValuesValues(original["values"], d, config)
+	return []interface{}{transformed}
+}
+func flattenApihubApiApiTechnicalRequirementsUriValuesValues(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -960,7 +2320,1094 @@ func expandApihubApiOwnerEmail(v interface{}, d tpgresource.TerraformResourceDat
 	return v, nil
 }
 
+func expandApihubApiTargetUser(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiTargetUserAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedEnumValues, err := expandApihubApiTargetUserEnumValues(original["enum_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enumValues"] = transformedEnumValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiTargetUserAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTargetUserEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiTargetUserEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiTargetUserEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiTargetUserEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiTargetUserEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiTargetUserEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiTargetUserEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiTargetUserEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTargetUserEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTargetUserEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTargetUserEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTeam(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiTeamAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedEnumValues, err := expandApihubApiTeamEnumValues(original["enum_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enumValues"] = transformedEnumValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiTeamAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTeamEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiTeamEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiTeamEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiTeamEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiTeamEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiTeamEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiTeamEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiTeamEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTeamEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTeamEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiTeamEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiBusinessUnit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiBusinessUnitAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedEnumValues, err := expandApihubApiBusinessUnitEnumValues(original["enum_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enumValues"] = transformedEnumValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiBusinessUnitAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiBusinessUnitEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiBusinessUnitEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiBusinessUnitEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiBusinessUnitEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiBusinessUnitEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiBusinessUnitEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiBusinessUnitEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiBusinessUnitEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiBusinessUnitEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiBusinessUnitEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiBusinessUnitEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiMaturityLevel(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiMaturityLevelAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedEnumValues, err := expandApihubApiMaturityLevelEnumValues(original["enum_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enumValues"] = transformedEnumValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiMaturityLevelAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiMaturityLevelEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiMaturityLevelEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiMaturityLevelEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiMaturityLevelEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiMaturityLevelEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiMaturityLevelEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiMaturityLevelEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiMaturityLevelEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiMaturityLevelEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiMaturityLevelEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiMaturityLevelEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiStyle(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiApiStyleAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedEnumValues, err := expandApihubApiApiStyleEnumValues(original["enum_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enumValues"] = transformedEnumValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiStyleAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiStyleEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiApiStyleEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiStyleEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiApiStyleEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiApiStyleEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiApiStyleEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiApiStyleEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiApiStyleEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiStyleEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiStyleEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiStyleEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiServiceType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiServiceTypeAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedEnumValues, err := expandApihubApiServiceTypeEnumValues(original["enum_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["enumValues"] = transformedEnumValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiServiceTypeAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiServiceTypeEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiServiceTypeEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiServiceTypeEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiServiceTypeEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiServiceTypeEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiServiceTypeEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiServiceTypeEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiServiceTypeEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiServiceTypeEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiServiceTypeEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiServiceTypeEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (map[string]interface{}, error) {
+	if v == nil {
+		return map[string]interface{}{}, nil
+	}
+	m := make(map[string]interface{})
+	for _, raw := range v.(*schema.Set).List() {
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedEnumValues, err := expandApihubApiAttributesEnumValues(original["enum_values"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEnumValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["enumValues"] = transformedEnumValues
+		}
+
+		transformedStringValues, err := expandApihubApiAttributesStringValues(original["string_values"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedStringValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["stringValues"] = transformedStringValues
+		}
+
+		transformedJsonValues, err := expandApihubApiAttributesJsonValues(original["json_values"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedJsonValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["jsonValues"] = transformedJsonValues
+		}
+
+		transformedUriValues, err := expandApihubApiAttributesUriValues(original["uri_values"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedUriValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["uriValues"] = transformedUriValues
+		}
+
+		transformedAttribute, err := tpgresource.ExpandString(original["attribute"], d, config)
+		if err != nil {
+			return nil, err
+		}
+		m[transformedAttribute] = transformed
+	}
+	return m, nil
+}
+
+func expandApihubApiAttributesEnumValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiAttributesEnumValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiAttributesEnumValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedId, err := expandApihubApiAttributesEnumValuesValuesId(original["id"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedId); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["id"] = transformedId
+		}
+
+		transformedDisplayName, err := expandApihubApiAttributesEnumValuesValuesDisplayName(original["display_name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDisplayName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["displayName"] = transformedDisplayName
+		}
+
+		transformedDescription, err := expandApihubApiAttributesEnumValuesValuesDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedImmutable, err := expandApihubApiAttributesEnumValuesValuesImmutable(original["immutable"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedImmutable); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["immutable"] = transformedImmutable
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandApihubApiAttributesEnumValuesValuesId(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributesEnumValuesValuesDisplayName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributesEnumValuesValuesDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributesEnumValuesValuesImmutable(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributesStringValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiAttributesStringValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiAttributesStringValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributesJsonValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiAttributesJsonValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiAttributesJsonValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiAttributesUriValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiAttributesUriValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiAttributesUriValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandApihubApiSelectedVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiRequirements(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiApiRequirementsAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedUriValues, err := expandApihubApiApiRequirementsUriValues(original["uri_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUriValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["uriValues"] = transformedUriValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiRequirementsAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiRequirementsUriValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiApiRequirementsUriValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiRequirementsUriValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiFunctionalRequirements(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiApiFunctionalRequirementsAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedUriValues, err := expandApihubApiApiFunctionalRequirementsUriValues(original["uri_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUriValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["uriValues"] = transformedUriValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiFunctionalRequirementsAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiFunctionalRequirementsUriValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiApiFunctionalRequirementsUriValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiFunctionalRequirementsUriValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiTechnicalRequirements(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedAttribute, err := expandApihubApiApiTechnicalRequirementsAttribute(original["attribute"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedAttribute); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["attribute"] = transformedAttribute
+	}
+
+	transformedUriValues, err := expandApihubApiApiTechnicalRequirementsUriValues(original["uri_values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUriValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["uriValues"] = transformedUriValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiTechnicalRequirementsAttribute(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandApihubApiApiTechnicalRequirementsUriValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedValues, err := expandApihubApiApiTechnicalRequirementsUriValuesValues(original["values"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedValues); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["values"] = transformedValues
+	}
+
+	return transformed, nil
+}
+
+func expandApihubApiApiTechnicalRequirementsUriValuesValues(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -995,7 +3442,37 @@ func ResourceApihubApiFlatten(d *schema.ResourceData, meta interface{}, res map[
 	if err = d.Set("update_time", flattenApihubApiUpdateTime(res["updateTime"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Api: %s", err)
 	}
+	if err = d.Set("target_user", flattenApihubApiTargetUser(res["targetUser"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("team", flattenApihubApiTeam(res["team"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("business_unit", flattenApihubApiBusinessUnit(res["businessUnit"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("maturity_level", flattenApihubApiMaturityLevel(res["maturityLevel"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("api_style", flattenApihubApiApiStyle(res["apiStyle"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("service_type", flattenApihubApiServiceType(res["serviceType"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("attributes", flattenApihubApiAttributes(res["attributes"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
 	if err = d.Set("selected_version", flattenApihubApiSelectedVersion(res["selectedVersion"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("api_requirements", flattenApihubApiApiRequirements(res["apiRequirements"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("api_functional_requirements", flattenApihubApiApiFunctionalRequirements(res["apiFunctionalRequirements"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Api: %s", err)
+	}
+	if err = d.Set("api_technical_requirements", flattenApihubApiApiTechnicalRequirements(res["apiTechnicalRequirements"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Api: %s", err)
 	}
 	if err = d.Set("fingerprint", flattenApihubApiFingerprint(res["fingerprint"], d, config)); err != nil {

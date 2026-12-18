@@ -115,6 +115,68 @@ resource "google_compute_network_firewall_policy_association" "default" {
 `, context)
 }
 
+func TestAccComputeNetworkFirewallPolicyAssociation_networkFirewallPolicyAssociationPriorityExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"project_name":     envvar.GetTestProjectFromEnv(),
+		"association_name": "tf-test-my-association" + randomSuffix,
+		"network_name":     "tf-test-my-network" + randomSuffix,
+		"policy_name":      "tf-test-my-policy" + randomSuffix,
+		"random_suffix":    randomSuffix,
+	}
+
+	acctest.AssertRequestApiVersion(t, "projects/{{project}}/global/firewallPolicies/{{firewall_policy}}", compute.ComputeNetworkFirewallPolicyAssociationApiVersion)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckComputeNetworkFirewallPolicyAssociationDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccComputeNetworkFirewallPolicyAssociation_networkFirewallPolicyAssociationPriorityExample(context),
+			},
+			{
+				ResourceName:            "google_compute_network_firewall_policy_association.association",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"firewall_policy"},
+			},
+			{
+				ResourceName:       "google_compute_network_firewall_policy_association.association",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccComputeNetworkFirewallPolicyAssociation_networkFirewallPolicyAssociationPriorityExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_compute_network_firewall_policy" "policy" {
+  name = "%{policy_name}"
+  project = "%{project_name}"
+  description = "Sample global network firewall policy"
+}
+
+resource "google_compute_network" "network" {
+  name = "%{network_name}"
+  auto_create_subnetworks = false
+}
+
+resource "google_compute_network_firewall_policy_association" "association" {
+  name = "%{association_name}"
+  project = "%{project_name}"
+  attachment_target = google_compute_network.network.id
+  firewall_policy = google_compute_network_firewall_policy.policy.id
+  priority = 1
+}
+`, context)
+}
+
 func testAccCheckComputeNetworkFirewallPolicyAssociationDestroyProducer(t *testing.T) func(s *terraform.State) error {
 	return func(s *terraform.State) error {
 		for name, rs := range s.RootModule().Resources {

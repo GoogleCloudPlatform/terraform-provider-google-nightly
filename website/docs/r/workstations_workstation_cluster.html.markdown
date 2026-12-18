@@ -30,11 +30,6 @@ To get more information about WorkstationCluster, see:
 * How-to Guides
     * [Workstations](https://cloud.google.com/workstations/docs/)
 
-<div class="oics-button" style="padding-top: 1px; margin-top: -1px;">
-  <a href="https://console.cloud.google.com/cloudshell/open?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fterraform-google-modules%2Fdocs-examples.git&cloudshell_image=gcr.io%2Fcloudshell-images%2Fcloudshell%3Alatest&cloudshell_print=.%2Fmotd&cloudshell_tutorial=.%2Ftutorial.md&cloudshell_working_dir=workstation_cluster_basic&open_in_editor=main.tf" target="_blank" style="float: right; margin: 32px 0 12px 16px;">
-    <img alt="Open in Cloud Shell" src="//gstatic.com/cloudssh/images/open-btn.svg" style="max-height: 44px; max-width: 100%;">
-  </a>
-</div>
 
 ## Example Usage - Workstation Cluster Basic
 
@@ -44,7 +39,11 @@ resource "google_workstations_workstation_cluster" "default" {
   workstation_cluster_id = "workstation-cluster"
   network                = google_compute_network.default.id
   subnetwork             = google_compute_subnetwork.default.id
-  location               = "us-west4"
+  location               = "us-west1"
+
+  gateway_config {
+    http2_enabled = true
+  }
 
   labels = {
     "label" = "key"
@@ -66,7 +65,7 @@ resource "google_compute_network" "default" {
 resource "google_compute_subnetwork" "default" {
   name          = "workstation-cluster"
   ip_cidr_range = "10.0.0.0/24"
-  region        = "us-west4"
+  region        = "us-west1"
   network       = google_compute_network.default.name
 }
 ```
@@ -200,6 +199,11 @@ The following arguments are supported:
   Configuration options for a custom domain.
   Structure is [documented below](#nested_domain_config).
 
+* `gateway_config` -
+  (Optional)
+  Configuration options for Cluster HTTP Gateway.
+  Structure is [documented below](#nested_gateway_config).
+
 * `tags` -
   (Optional)
   Resource manager tags bound to this resource.
@@ -251,6 +255,12 @@ The following arguments are supported:
   (Required)
   Domain used by Workstations for HTTP ingress.
 
+<a name="nested_gateway_config"></a>The `gateway_config` block supports:
+
+* `http2_enabled` -
+  (Optional)
+  Whether HTTP/2 is enabled for this workstation cluster. Defaults to false.
+
 ## Attributes Reference
 
 In addition to the arguments listed above, the following computed attributes are exported:
@@ -267,6 +277,9 @@ In addition to the arguments listed above, the following computed attributes are
   The private IP address of the control plane for this workstation cluster.
   Workstation VMs need access to this IP address to work with the service, so make sure that your firewall rules allow egress from the workstation VMs to this address.
 
+* `reconciling` -
+  Indicates whether this workstation cluster is currently being updated to match its intended state.
+
 * `degraded` -
   Whether this resource is in degraded mode, in which case it may require user action to restore full functionality.
   Details can be found in the conditions field.
@@ -277,6 +290,12 @@ In addition to the arguments listed above, the following computed attributes are
 
 * `create_time` -
   Time when this resource was created.
+
+* `update_time` -
+  Time when this workstation cluster was most recently updated.
+
+* `delete_time` -
+  Time when this workstation cluster was soft-deleted.
 
 * `conditions` -
   Status conditions describing the current resource state.

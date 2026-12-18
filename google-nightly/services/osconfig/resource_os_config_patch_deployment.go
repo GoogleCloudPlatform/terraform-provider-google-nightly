@@ -957,6 +957,12 @@ A timestamp in RFC3339 UTC "Zulu" format, accurate to nanoseconds. Example: "201
 								},
 							},
 						},
+						"frequency": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The frequency unit of this recurring schedule.
+Possible values are 'DAILY', 'WEEKLY', and 'MONTHLY'.`,
+						},
 						"last_execute_time": {
 							Type:     schema.TypeString,
 							Computed: true,
@@ -1928,6 +1934,8 @@ func flattenOSConfigPatchDeploymentRecurringSchedule(v interface{}, d *schema.Re
 		flattenOSConfigPatchDeploymentRecurringScheduleLastExecuteTime(original["lastExecuteTime"], d, config)
 	transformed["next_execute_time"] =
 		flattenOSConfigPatchDeploymentRecurringScheduleNextExecuteTime(original["nextExecuteTime"], d, config)
+	transformed["frequency"] =
+		flattenOSConfigPatchDeploymentRecurringScheduleFrequency(original["frequency"], d, config)
 	transformed["weekly"] =
 		flattenOSConfigPatchDeploymentRecurringScheduleWeekly(original["weekly"], d, config)
 	transformed["monthly"] =
@@ -2055,6 +2063,10 @@ func flattenOSConfigPatchDeploymentRecurringScheduleLastExecuteTime(v interface{
 }
 
 func flattenOSConfigPatchDeploymentRecurringScheduleNextExecuteTime(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenOSConfigPatchDeploymentRecurringScheduleFrequency(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -3244,6 +3256,13 @@ func expandOSConfigPatchDeploymentRecurringSchedule(v interface{}, d tpgresource
 		transformed["nextExecuteTime"] = transformedNextExecuteTime
 	}
 
+	transformedFrequency, err := expandOSConfigPatchDeploymentRecurringScheduleFrequency(original["frequency"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedFrequency); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["frequency"] = transformedFrequency
+	}
+
 	transformedWeekly, err := expandOSConfigPatchDeploymentRecurringScheduleWeekly(original["weekly"], d, config)
 	if err != nil {
 		return nil, err
@@ -3370,6 +3389,10 @@ func expandOSConfigPatchDeploymentRecurringScheduleLastExecuteTime(v interface{}
 }
 
 func expandOSConfigPatchDeploymentRecurringScheduleNextExecuteTime(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandOSConfigPatchDeploymentRecurringScheduleFrequency(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

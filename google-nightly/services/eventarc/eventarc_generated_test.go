@@ -23,6 +23,21 @@ import (
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/acctest"
 )
 
+func TestAccEventarcGoogleChannelConfig(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]func(t *testing.T){
+		"GoogleChannelConfig_basicExample":           testAccEventarcGoogleChannelConfig_basicExampleTest,
+		"GoogleChannelConfig_cryptoKeyUpdateExample": testAccEventarcGoogleChannelConfig_cryptoKeyUpdateExampleTest,
+		"GoogleChannelConfig_labelsUpdateExample":    testAccEventarcGoogleChannelConfig_labelsUpdateExampleTest,
+		"GoogleChannelConfig_longFormExample":        testAccEventarcGoogleChannelConfig_longFormExampleTest,
+	}
+
+	for name, tc := range testCases {
+		acctest.RunVcrSubtest(t, name, tc)
+	}
+}
+
 func TestAccEventarcMessageBus(t *testing.T) {
 	t.Parallel()
 

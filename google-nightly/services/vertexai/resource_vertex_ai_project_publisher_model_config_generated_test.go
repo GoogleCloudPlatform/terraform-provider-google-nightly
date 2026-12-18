@@ -56,9 +56,50 @@ var (
 	_ = vertexai.Product
 )
 
-func TestAccVertexAIProjectPublisherModelConfig_vertexAiProjectPublisherModelConfigFullExample(t *testing.T) {
-	t.Parallel()
+func testAccVertexAIProjectPublisherModelConfig_vertexAiProjectPublisherModelConfigBasicExampleTest(t *testing.T) {
+	randomSuffix := acctest.RandString(t, 10)
 
+	context := map[string]interface{}{
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
+		CheckDestroy:             testAccCheckVertexAIProjectPublisherModelConfigDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVertexAIProjectPublisherModelConfig_vertexAiProjectPublisherModelConfigBasicExample(context),
+			},
+			{
+				ResourceName:            "google_vertex_ai_project_publisher_model_config.config",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"region"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_project_publisher_model_config.config",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccVertexAIProjectPublisherModelConfig_vertexAiProjectPublisherModelConfigBasicExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_vertex_ai_project_publisher_model_config" "config" {
+  provider = google-beta
+
+  inference_event_logging_config {
+    state = "ENABLED"
+  }
+}
+`, context)
+}
+
+func testAccVertexAIProjectPublisherModelConfig_vertexAiProjectPublisherModelConfigFullExampleTest(t *testing.T) {
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
