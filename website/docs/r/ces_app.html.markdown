@@ -50,7 +50,7 @@ resource "google_secret_manager_secret" "fake_private_key_secret" {
 
 resource "google_secret_manager_secret_version" "fake_secret_version" {
   secret = google_secret_manager_secret.fake_private_key_secret.id
-  secret_data = file("test-fixtures/test.key")
+  secret_data = file("/path/to/test.key")
 }
 resource "google_secret_manager_secret_iam_member" "private_key_accessor" {
   project   = google_secret_manager_secret.fake_private_key_secret.project
@@ -234,7 +234,7 @@ variable_declarations {
   }
 
   client_certificate_settings {
-    tls_certificate = file("test-fixtures/cert.pem")
+    tls_certificate = file("/path/to/cert.pem")
     private_key = google_secret_manager_secret_version.fake_secret_version.name
   }
 

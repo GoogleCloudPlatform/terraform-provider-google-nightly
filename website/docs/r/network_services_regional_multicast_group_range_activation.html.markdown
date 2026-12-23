@@ -41,17 +41,20 @@ To get more information about RegionalMulticastGroupRangeActivation, see:
 
 ```hcl
 resource "google_compute_network" "default" {
+  provider                = google-nightly
   name                    = "test-network-rmgra"
   auto_create_subnetworks = false
 }
 
 resource "google_network_services_multicast_domain" "default" {
+  provider            = google-nightly
   multicast_domain_id = "test-domain-rmgra"
   location            = "global"
   admin_network       = google_compute_network.default.id
 }
 
 resource "google_network_services_regional_multicast_domain_activation" "default" {
+  provider                                = google-nightly
   regional_multicast_domain_activation_id = "test-domain-activation-rmgra"
   location                                = "us-central1"
   multicast_domain                        = google_network_services_multicast_domain.default.id
@@ -62,6 +65,7 @@ resource "google_network_services_regional_multicast_domain_activation" "default
 }
 
 resource "google_network_connectivity_internal_range" "default" {
+  provider      = google-nightly
   name          = "test-internal-range-rmgra"
   network       = google_compute_network.default.id
   usage         = "FOR_VPC"
@@ -70,6 +74,7 @@ resource "google_network_connectivity_internal_range" "default" {
 }
 
 resource "google_network_services_multicast_group_range" "default" {
+  provider                 = google-nightly
   multicast_group_range_id = "test-group-range-rmgra"
   location                 = "global"
   multicast_domain         = google_network_services_multicast_domain.default.id
@@ -77,6 +82,7 @@ resource "google_network_services_multicast_group_range" "default" {
 }
 
 resource "google_network_services_regional_multicast_group_range_activation" rmgra_test {
+  provider                                     = google-nightly
   regional_multicast_group_range_activation_id = "test-group-range-activation-rmgra"
   location                                     = "us-central1"
   multicast_group_range                        = google_network_services_multicast_group_range.default.id

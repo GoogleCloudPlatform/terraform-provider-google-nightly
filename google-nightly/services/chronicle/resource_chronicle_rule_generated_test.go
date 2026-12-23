@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/acctest"
@@ -165,6 +166,66 @@ resource "google_chronicle_rule" "example" {
  scope = resource.google_chronicle_data_access_scope.data_access_scope_test.name
  text = <<-EOT
              rule test_rule { meta: events:  $userid = $e.principal.user.userid  match: $userid over 10m condition: $e }
+         EOT
+}
+`, context)
+}
+
+func TestAccChronicleRule_chronicleRuleWithDataAccessScopeUpdateExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"chronicle_id":         envvar.GetTestChronicleInstanceIdFromEnv(t),
+		"data_access_scope_id": "tf-test-scope-name" + randomSuffix,
+		"random_suffix":        randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"chronicle_id":         envvar.GetTestChronicleInstanceIdFromEnv(t),
+		"data_access_scope_id": "tf-test-scope-name" + randomSuffix,
+		"random_suffix":        randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckChronicleRuleDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccChronicleRule_chronicleRuleWithDataAccessScopeExample(context),
+			},
+			{
+				Config: testAccChronicleRule_chronicleRuleWithDataAccessScopeUpdateExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_chronicle_rule.example", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+		},
+	})
+}
+
+func testAccChronicleRule_chronicleRuleWithDataAccessScopeUpdateExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_chronicle_data_access_scope" "data_access_scope_test" {
+ location = "us"
+ instance = "%{chronicle_id}"
+ data_access_scope_id = "%{data_access_scope_id}"
+ description = "scope-description"
+ allowed_data_access_labels {
+   log_type = "GCP_CLOUDAUDIT"
+ }
+}
+
+resource "google_chronicle_rule" "example" {
+ location = "us"
+ instance = "%{chronicle_id}"
+ scope = resource.google_chronicle_data_access_scope.data_access_scope_test.name
+ text = <<-EOT
+             rule test_rule { meta: events:  $updated_userid = $e.principal.user.userid  match: $updated_userid over 10m condition: $e }
          EOT
 }
 `, context)

@@ -660,6 +660,11 @@ The following arguments are supported:
   Authentication using Google owned service account to assume into customer's AWS IAM Role.
   Structure is [documented below](#nested_aws_access_role).
 
+* `cross_cloud_cache_options` -
+  (Optional)
+  Configuration options for cross-cloud caching of data and metadata files.
+  Structure is [documented below](#nested_aws_cross_cloud_cache_options).
+
 
 <a name="nested_aws_access_role"></a>The `access_role` block supports:
 
@@ -670,6 +675,14 @@ The following arguments are supported:
 * `identity` -
   (Output)
   A unique Google-owned and Google-generated identity for the Connection. This identity will be used to access the user's AWS IAM Role.
+
+<a name="nested_aws_cross_cloud_cache_options"></a>The `cross_cloud_cache_options` block supports:
+
+* `enabled` -
+  (Optional)
+  Whether cross-cloud caching is enabled for queries through BigQuery.
+  When enabled, read data and metadata are cached, which can improve performance
+  and reduce network egress costs for cross-cloud queries.
 
 <a name="nested_azure"></a>The `azure` block supports:
 
@@ -700,6 +713,20 @@ The following arguments are supported:
 * `identity` -
   (Output)
   A unique Google-owned and Google-generated identity for the Connection. This identity will be used to access the user's Azure Active Directory Application.
+
+* `cross_cloud_cache_options` -
+  (Optional)
+  Configuration options for cross-cloud caching of data and metadata files.
+  Structure is [documented below](#nested_azure_cross_cloud_cache_options).
+
+
+<a name="nested_azure_cross_cloud_cache_options"></a>The `cross_cloud_cache_options` block supports:
+
+* `enabled` -
+  (Optional)
+  Whether cross-cloud caching is enabled for queries through BigQuery.
+  When enabled, read data and metadata are cached, which can improve performance
+  and reduce network egress costs for cross-cloud queries.
 
 <a name="nested_cloud_spanner"></a>The `cloud_spanner` block supports:
 
@@ -931,6 +958,12 @@ In addition to the arguments listed above, the following computed attributes are
 * `name` -
   The resource name of the connection in the form of:
   "projects/{project_id}/locations/{location_id}/connections/{connectionId}"
+
+* `creation_time` -
+  The creation timestamp of the connection, in milliseconds since the Unix epoch.
+
+* `last_modified_time` -
+  The last update timestamp of the connection, in milliseconds since the Unix epoch.
 
 * `has_credential` -
   True if the connection has credential assigned.

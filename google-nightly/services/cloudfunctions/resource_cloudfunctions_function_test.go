@@ -46,7 +46,7 @@ const (
 	FUNCTION_TRIGGER_HTTP = iota
 )
 
-const testHTTPTriggerPath = "./test-fixtures/http_trigger.js"
+const testHTTPTriggerPath = "../../test-fixtures/http_trigger.js"
 const testHTTPTriggerUpdatePath = "./test-fixtures/http_trigger_update.js"
 const testPubSubTriggerPath = "./test-fixtures/pubsub_trigger.js"
 const testBucketTriggerPath = "./test-fixtures/bucket_trigger.js"
@@ -151,6 +151,7 @@ func TestAccCloudFunctionsFunction_update(t *testing.T) {
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckCloudFunctionsFunctionDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudFunctionsFunction_basic(functionName, bucketName, zipFilePath),
@@ -677,6 +678,7 @@ func TestAccCloudFunctionsFunction_abiuCRUD(t *testing.T) {
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckCloudFunctionsFunctionDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccCloudFunctionsFunction_abiuAutomatic(functionName, bucketName, zipFilePath),

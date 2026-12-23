@@ -880,6 +880,11 @@ Will be empty string if google managed.`,
 							Optional:    true,
 							Description: `Enrichment Enabled.`,
 						},
+						"events_listener_ingress_endpoint": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Ingress endpoint of the event listener. This is used only when private connectivity is enabled.`,
+						},
 						"global_event_filter": {
 							Type:        schema.TypeString,
 							Optional:    true,
@@ -1238,6 +1243,53 @@ Specified in the format 'projects/*/secrets/*/versions/*'.`,
 											},
 										},
 										ConflictsWith: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed", "eventing_config.0.listener_auth_config.0.oauth2_client_credentials", "eventing_config.0.listener_auth_config.0.oauth2_jwt_bearer", "eventing_config.0.listener_auth_config.0.ssh_public_key"},
+									},
+								},
+							},
+						},
+						"private_connectivity_allowlisted_projects": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `List of projects to be allowlisted for the service attachment created in the tenant project for eventing ingress supported only for connectors with private connectivity enabled.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+						"private_connectivity_enabled": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: `Private Connectivity Enabled.`,
+						},
+						"proxy_destination_config": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Proxy for Eventing auto-registration.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"destinations": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `The destinations for the key.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"host": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `For publicly routable host.`,
+												},
+												"port": {
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Description: `The port is the target port number that is accepted by the destination.`,
+												},
+											},
+										},
+									},
+									"key": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: `The key is the destination identifier that is supported by the Connector.`,
 									},
 								},
 							},
@@ -3259,6 +3311,14 @@ func flattenIntegrationConnectorsConnectionEventingConfig(v interface{}, d *sche
 		flattenIntegrationConnectorsConnectionEventingConfigDeadLetterConfig(original["deadLetterConfig"], d, config)
 	transformed["enrichment_config"] =
 		flattenIntegrationConnectorsConnectionEventingConfigEnrichmentConfig(original["enrichmentConfig"], d, config)
+	transformed["proxy_destination_config"] =
+		flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfig(original["proxyDestinationConfig"], d, config)
+	transformed["private_connectivity_enabled"] =
+		flattenIntegrationConnectorsConnectionEventingConfigPrivateConnectivityEnabled(original["privateConnectivityEnabled"], d, config)
+	transformed["events_listener_ingress_endpoint"] =
+		flattenIntegrationConnectorsConnectionEventingConfigEventsListenerIngressEndpoint(original["eventsListenerIngressEndpoint"], d, config)
+	transformed["private_connectivity_allowlisted_projects"] =
+		flattenIntegrationConnectorsConnectionEventingConfigPrivateConnectivityAllowlistedProjects(original["privateConnectivityAllowlistedProjects"], d, config)
 	return []interface{}{transformed}
 }
 func flattenIntegrationConnectorsConnectionEventingConfigRegistrationDestinationConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -4040,6 +4100,78 @@ func flattenIntegrationConnectorsConnectionEventingConfigEnrichmentConfig(v inte
 	return []interface{}{transformed}
 }
 func flattenIntegrationConnectorsConnectionEventingConfigEnrichmentConfigAppendAcl(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["key"] =
+		flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigKey(original["key"], d, config)
+	transformed["destinations"] =
+		flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinations(original["destinations"], d, config)
+	return []interface{}{transformed}
+}
+func flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"host": flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsHost(original["host"], d, config),
+			"port": flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsPort(original["port"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsHost(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsPort(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenIntegrationConnectorsConnectionEventingConfigPrivateConnectivityEnabled(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIntegrationConnectorsConnectionEventingConfigEventsListenerIngressEndpoint(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenIntegrationConnectorsConnectionEventingConfigPrivateConnectivityAllowlistedProjects(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -5575,6 +5707,34 @@ func expandIntegrationConnectorsConnectionEventingConfig(v interface{}, d tpgres
 		transformed["enrichmentConfig"] = transformedEnrichmentConfig
 	}
 
+	transformedProxyDestinationConfig, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfig(original["proxy_destination_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedProxyDestinationConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["proxyDestinationConfig"] = transformedProxyDestinationConfig
+	}
+
+	transformedPrivateConnectivityEnabled, err := expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityEnabled(original["private_connectivity_enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateConnectivityEnabled); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateConnectivityEnabled"] = transformedPrivateConnectivityEnabled
+	}
+
+	transformedEventsListenerIngressEndpoint, err := expandIntegrationConnectorsConnectionEventingConfigEventsListenerIngressEndpoint(original["events_listener_ingress_endpoint"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedEventsListenerIngressEndpoint); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["eventsListenerIngressEndpoint"] = transformedEventsListenerIngressEndpoint
+	}
+
+	transformedPrivateConnectivityAllowlistedProjects, err := expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityAllowlistedProjects(original["private_connectivity_allowlisted_projects"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateConnectivityAllowlistedProjects); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateConnectivityAllowlistedProjects"] = transformedPrivateConnectivityAllowlistedProjects
+	}
+
 	return transformed, nil
 }
 
@@ -6859,6 +7019,91 @@ func expandIntegrationConnectorsConnectionEventingConfigEnrichmentConfig(v inter
 }
 
 func expandIntegrationConnectorsConnectionEventingConfigEnrichmentConfigAppendAcl(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKey, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigKey(original["key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["key"] = transformedKey
+	}
+
+	transformedDestinations, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinations(original["destinations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDestinations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["destinations"] = transformedDestinations
+	}
+
+	return transformed, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedHost, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsHost(original["host"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedHost); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["host"] = transformedHost
+		}
+
+		transformedPort, err := expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsPort(original["port"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedPort); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["port"] = transformedPort
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsHost(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigProxyDestinationConfigDestinationsPort(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigEventsListenerIngressEndpoint(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandIntegrationConnectorsConnectionEventingConfigPrivateConnectivityAllowlistedProjects(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

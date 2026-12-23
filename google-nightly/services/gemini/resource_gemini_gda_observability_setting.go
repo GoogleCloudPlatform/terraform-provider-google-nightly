@@ -1,5 +1,4 @@
 // Copyright IBM Corp. 2014, 2026
-// Copyright 2026 Google LLC
 // SPDX-License-Identifier: MPL-2.0
 
 // ----------------------------------------------------------------------------
@@ -313,16 +312,6 @@ func resourceGeminiGdaObservabilitySettingCreate(d *schema.ResourceData, meta in
 	}
 	d.SetId(id)
 
-	err = GeminiOperationWaitTime(
-		config, res, project, "Creating GdaObservabilitySetting", userAgent,
-		d.Timeout(schema.TimeoutCreate))
-
-	if err != nil {
-		// The resource didn't actually create
-		d.SetId("")
-		return fmt.Errorf("Error waiting to create GdaObservabilitySetting: %s", err)
-	}
-
 	log.Printf("[DEBUG] Finished creating GdaObservabilitySetting %q: %#v", d.Id(), res)
 
 	identity, err := d.Identity()
@@ -554,13 +543,6 @@ func resourceGeminiGdaObservabilitySettingUpdate(d *schema.ResourceData, meta in
 			log.Printf("[DEBUG] Finished updating GdaObservabilitySetting %q: %#v", d.Id(), res)
 		}
 
-		err = GeminiOperationWaitTime(
-			config, res, project, "Updating GdaObservabilitySetting", userAgent,
-			d.Timeout(schema.TimeoutUpdate))
-
-		if err != nil {
-			return err
-		}
 	}
 
 	return resourceGeminiGdaObservabilitySettingRead(d, meta)
@@ -621,14 +603,6 @@ func resourceGeminiGdaObservabilitySettingDelete(d *schema.ResourceData, meta in
 	})
 	if err != nil {
 		return transport_tpg.HandleNotFoundError(err, d, "GdaObservabilitySetting")
-	}
-
-	err = GeminiOperationWaitTime(
-		config, res, project, "Deleting GdaObservabilitySetting", userAgent,
-		d.Timeout(schema.TimeoutDelete))
-
-	if err != nil {
-		return err
 	}
 
 	log.Printf("[DEBUG] Finished deleting GdaObservabilitySetting %q: %#v", d.Id(), res)

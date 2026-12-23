@@ -34,6 +34,7 @@ func TestAccStorageManagedFolder_storageManagedFolderUpdate(t *testing.T) {
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckStorageManagedFolderDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageManagedFolder_bucket(bucketName) + testAccStorageManagedFolder_managedFolder(false),
@@ -72,6 +73,7 @@ func TestAccStorageManagedFolder_rapidCacheConfig(t *testing.T) {
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckStorageManagedFolderDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccStorageManagedFolder_rapidCacheConfig(sharedCache.Bucket, folderName, sharedCache.AnywhereCacheID, "enabled"),

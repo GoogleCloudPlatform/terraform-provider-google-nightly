@@ -1,5 +1,4 @@
 // Copyright IBM Corp. 2014, 2026
-// Copyright 2026 Google LLC
 // SPDX-License-Identifier: MPL-2.0
 
 // ----------------------------------------------------------------------------
@@ -311,16 +310,6 @@ func resourceGeminiGibqObservabilitySettingCreate(d *schema.ResourceData, meta i
 	}
 	d.SetId(id)
 
-	err = GeminiOperationWaitTime(
-		config, res, project, "Creating GibqObservabilitySetting", userAgent,
-		d.Timeout(schema.TimeoutCreate))
-
-	if err != nil {
-		// The resource didn't actually create
-		d.SetId("")
-		return fmt.Errorf("Error waiting to create GibqObservabilitySetting: %s", err)
-	}
-
 	log.Printf("[DEBUG] Finished creating GibqObservabilitySetting %q: %#v", d.Id(), res)
 
 	identity, err := d.Identity()
@@ -545,13 +534,6 @@ func resourceGeminiGibqObservabilitySettingUpdate(d *schema.ResourceData, meta i
 			log.Printf("[DEBUG] Finished updating GibqObservabilitySetting %q: %#v", d.Id(), res)
 		}
 
-		err = GeminiOperationWaitTime(
-			config, res, project, "Updating GibqObservabilitySetting", userAgent,
-			d.Timeout(schema.TimeoutUpdate))
-
-		if err != nil {
-			return err
-		}
 	}
 
 	return resourceGeminiGibqObservabilitySettingRead(d, meta)
@@ -605,14 +587,6 @@ func resourceGeminiGibqObservabilitySettingDelete(d *schema.ResourceData, meta i
 	})
 	if err != nil {
 		return transport_tpg.HandleNotFoundError(err, d, "GibqObservabilitySetting")
-	}
-
-	err = GeminiOperationWaitTime(
-		config, res, project, "Deleting GibqObservabilitySetting", userAgent,
-		d.Timeout(schema.TimeoutDelete))
-
-	if err != nil {
-		return err
 	}
 
 	log.Printf("[DEBUG] Finished deleting GibqObservabilitySetting %q: %#v", d.Id(), res)

@@ -76,24 +76,44 @@ resource "google_compute_region_security_policy" "region-sec-policy-ddos-protect
 
 
 ```hcl
+# First activate advanced network DDoS protection for the desired region
+resource "google_compute_region_security_policy" "policyddosprotection" {
+  region      = "us-west1"
+  name        = "my-ddos-policy"
+  description = "policy for activating network DDoS protection for the desired region"
+  type        = "CLOUD_ARMOR_NETWORK"
+  ddos_protection_config {
+    ddos_protection = "ADVANCED_PREVIEW"
+  }
+}
+
+resource "google_compute_network_edge_security_service" "edge_sec_service" {
+  region          = "us-west1"
+  name            = "my-edge-sec-service"
+  description     = "linking policy to edge security service"
+  security_policy = google_compute_region_security_policy.policyddosprotection.self_link
+}
+
 resource "google_compute_region_security_policy" "region-sec-policy-user-defined-fields" {
+  region      = "us-west1"
   name        = "my-sec-policy-user-defined-fields"
   description = "with user defined fields"
   type        = "CLOUD_ARMOR_NETWORK"
   user_defined_fields {
-    name = "SIG1_AT_0"
-    base = "UDP"
+    name   = "SIG1_AT_0"
+    base   = "UDP"
     offset = 8
-    size = 2
-    mask = "0x8F00"
+    size   = 2
+    mask   = "0x8F00"
   }
   user_defined_fields {
-    name = "SIG2_AT_8"
-    base = "UDP"
+    name   = "SIG2_AT_8"
+    base   = "UDP"
     offset = 16
-    size = 4
-    mask = "0xFFFFFFFF"
+    size   = 4
+    mask   = "0xFFFFFFFF"
   }
+  depends_on = [google_compute_network_edge_security_service.edge_sec_service]
 }
 ```
 <div class="oics-button" style="padding-top: 1px; margin-top: -1px;">
@@ -112,7 +132,7 @@ resource "google_compute_region_security_policy" "region-sec-policy-with-rules" 
   type        = "CLOUD_ARMOR"
 
   rules {
-    action   = "deny"
+    action   = "deny(403)"
     priority = "1000"
     match {
       expr {
@@ -122,7 +142,7 @@ resource "google_compute_region_security_policy" "region-sec-policy-with-rules" 
   }
 
   rules {
-    action   = "deny"
+    action   = "deny(403)"
     priority = "2147483647"
     match {
       versioned_expr = "SRC_IPS_V1"
@@ -344,6 +364,26 @@ resource "google_compute_region_security_policy" "region-sec-policy-expr-options
   }
 }
 ```
+<div class="oics-button" style="padding-top: 1px; margin-top: -1px;">
+  <a href="https://console.cloud.google.com/cloudshell/open?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fterraform-google-modules%2Fdocs-examples.git&cloudshell_image=gcr.io%2Fcloudshell-images%2Fcloudshell%3Alatest&cloudshell_print=.%2Fmotd&cloudshell_tutorial=.%2Ftutorial.md&cloudshell_working_dir=region_security_policy_labels&open_in_editor=main.tf" target="_blank" style="float: right; margin: 32px 0 12px 16px;">
+    <img alt="Open in Cloud Shell" src="//gstatic.com/cloudssh/images/open-btn.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div>
+
+## Example Usage - Region Security Policy Labels
+
+
+```hcl
+resource "google_compute_region_security_policy" "default" {
+  name        = "my-sec-policy-labels"
+  description = "region security policy with labels"
+  type        = "CLOUD_ARMOR"
+  labels = {
+    env  = "dev"
+    team = "security"
+  }
+}
+```
 
 ## Argument Reference
 
@@ -359,6 +399,14 @@ The following arguments are supported:
 * `description` -
   (Optional)
   An optional description of this resource. Provide this property when you create the resource.
+
+* `labels` -
+  (Optional)
+  Labels for this resource. These can only be added or modified by the setLabels
+  method. Each label key/value pair must comply with RFC1035. Label values may be empty.
+
+  **Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
+  Please refer to the field `effective_labels` for all of the labels present on the resource.
 
 * `type` -
   (Optional)
@@ -889,11 +937,25 @@ In addition to the arguments listed above, the following computed attributes are
   Fingerprint of this resource. This field is used internally during
   updates of this resource.
 
+* `label_fingerprint` -
+  A fingerprint for the labels being applied to this security policy, which is essentially
+  a hash of the labels set used for optimistic locking. The fingerprint is initially generated
+  by Compute Engine and changes after every request to modify or update labels.
+  You must always provide an up-to-date fingerprint hash in order to update or change labels,
+  otherwise the request will fail with error 412 conditionNotMet.
+
 * `self_link` -
   Server-defined URL for the resource.
 
 * `self_link_with_policy_id` -
   Server-defined URL for this resource with the resource id.
+
+* `terraform_labels` -
+  The combination of labels configured directly on the resource
+   and default labels configured on the provider.
+
+* `effective_labels` -
+  All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.
 
 
 ## Timeouts

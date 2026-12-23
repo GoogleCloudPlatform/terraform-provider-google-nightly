@@ -508,6 +508,192 @@ resource "google_dialogflow_intent" "intent_with_params" {
 `, context)
 }
 
+func testAccDialogflowIntent_dialogflowIntentOutputContextsExampleTest(t *testing.T) {
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"intent_name":   "tf-test-output-contexts-intent" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"intent_name":   "tf-test-output-contexts-intent" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"intent_name":   "tf-test-output-contexts-intent" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
+		"intent_name":   "tf-test-output-contexts-intent" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckDialogflowIntentDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDialogflowIntent_dialogflowIntentOutputContextsExample(context),
+			},
+			{
+				ResourceName:      "google_dialogflow_intent.output_contexts_intent",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				ResourceName:       "google_dialogflow_intent.output_contexts_intent",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccDialogflowIntent_dialogflowIntentOutputContextsUpdateExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_dialogflow_intent.output_contexts_intent", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:      "google_dialogflow_intent.output_contexts_intent",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				ResourceName:       "google_dialogflow_intent.output_contexts_intent",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccDialogflowIntent_dialogflowIntentOutputContextsUnsetFieldsExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_dialogflow_intent.output_contexts_intent", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:      "google_dialogflow_intent.output_contexts_intent",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				ResourceName:       "google_dialogflow_intent.output_contexts_intent",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccDialogflowIntent_dialogflowIntentOutputContextsClearExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_dialogflow_intent.output_contexts_intent", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:      "google_dialogflow_intent.output_contexts_intent",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				ResourceName:       "google_dialogflow_intent.output_contexts_intent",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccDialogflowIntent_dialogflowIntentOutputContextsExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_dialogflow_agent" "basic_agent" {
+  display_name          = "example_agent"
+  default_language_code = "en"
+  time_zone             = "America/New_York"
+}
+
+resource "google_dialogflow_intent" "output_contexts_intent" {
+  depends_on         = [google_dialogflow_agent.basic_agent]
+  display_name       = "%{intent_name}"
+  end_interaction    = true
+  live_agent_handoff = true
+  output_contexts {
+    name           = "projects/${google_dialogflow_agent.basic_agent.id}/agent/sessions/-/contexts/output_context_1"
+    lifespan_count = 5
+    parameters = jsonencode({
+      param1 = "value1"
+    })
+  }
+}
+`, context)
+}
+
+func testAccDialogflowIntent_dialogflowIntentOutputContextsUpdateExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_dialogflow_agent" "basic_agent" {
+  display_name          = "example_agent"
+  default_language_code = "en"
+  time_zone             = "America/New_York"
+}
+
+resource "google_dialogflow_intent" "output_contexts_intent" {
+  depends_on         = [google_dialogflow_agent.basic_agent]
+  display_name       = "%{intent_name}"
+  end_interaction    = false
+  live_agent_handoff = false
+  output_contexts {
+    name           = "projects/${google_dialogflow_agent.basic_agent.id}/agent/sessions/-/contexts/output_context_2"
+    lifespan_count = 2
+    parameters = jsonencode({
+      param2 = "value2"
+    })
+  }
+}
+`, context)
+}
+
+func testAccDialogflowIntent_dialogflowIntentOutputContextsUnsetFieldsExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_dialogflow_agent" "basic_agent" {
+  display_name          = "example_agent"
+  default_language_code = "en"
+  time_zone             = "America/New_York"
+}
+
+resource "google_dialogflow_intent" "output_contexts_intent" {
+  depends_on         = [google_dialogflow_agent.basic_agent]
+  display_name       = "%{intent_name}"
+  end_interaction    = true
+  live_agent_handoff = true
+  output_contexts {
+    name = "projects/${google_dialogflow_agent.basic_agent.id}/agent/sessions/-/contexts/output_context_2"
+  }
+}
+`, context)
+}
+
+func testAccDialogflowIntent_dialogflowIntentOutputContextsClearExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_dialogflow_agent" "basic_agent" {
+  display_name          = "example_agent"
+  default_language_code = "en"
+  time_zone             = "America/New_York"
+}
+
+resource "google_dialogflow_intent" "output_contexts_intent" {
+  depends_on   = [google_dialogflow_agent.basic_agent]
+  display_name = "%{intent_name}"
+}
+`, context)
+}
+
 func testAccCheckDialogflowIntentDestroyProducer(t *testing.T) func(s *terraform.State) error {
 	return func(s *terraform.State) error {
 		for name, rs := range s.RootModule().Resources {

@@ -27,10 +27,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/acctest"
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/envvar"
+	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/kms"
+	_ "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/resourcemanager"
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/services/secretmanagerregional"
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/tpgresource"
 	transport_tpg "github.com/hashicorp/terraform-provider-google-nightly/google-nightly/transport"
@@ -151,7 +154,6 @@ func TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionWith
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
-		"data":          "./test-fixtures/binary-file.pfx",
 		"secret_id":     "tf-test-regional-secret-version-base64-write-only" + randomSuffix,
 		"random_suffix": randomSuffix,
 	}
@@ -186,7 +188,7 @@ resource "google_secret_manager_regional_secret_version" "regional-secret-versio
 
   is_secret_data_base64  = true
   secret_data_wo_version = 1
-  secret_data_wo         = filebase64("%{data}")
+  secret_data_wo         = filebase64("../../test-fixtures/binary-file.pfx")
 }
 `, context)
 }
@@ -197,7 +199,6 @@ func TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionWith
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
-		"data":          "./test-fixtures/binary-file.pfx",
 		"secret_id":     "tf-test-secret-version" + randomSuffix,
 		"random_suffix": randomSuffix,
 	}
@@ -229,7 +230,7 @@ resource "google_secret_manager_regional_secret" "secret-basic" {
 
 resource "google_secret_manager_regional_secret_version" "regional_secret_version_base64" {
   secret = google_secret_manager_regional_secret.secret-basic.id
-  secret_data = filebase64("%{data}")
+  secret_data = filebase64("../../test-fixtures/binary-file.pfx")
   is_secret_data_base64 = true
 }
 `, context)
@@ -363,6 +364,154 @@ resource "google_secret_manager_regional_secret_version" "regional_secret_versio
   secret = google_secret_manager_regional_secret.secret-basic.id
   secret_data = "%{data}"
   deletion_policy = "DISABLE"
+}
+`, context)
+}
+
+func TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionUpdateExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"data":          "my-tf-test-secret" + randomSuffix,
+		"enabled":       true,
+		"secret_id":     "tf-test-secret-version-" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"data":          "my-tf-test-secret" + randomSuffix,
+		"enabled":       false,
+		"secret_id":     "tf-test-secret-version-" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"data":          "my-tf-test-secret" + randomSuffix,
+		"enabled":       true,
+		"secret_id":     "tf-test-secret-version-" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckSecretManagerRegionalRegionalSecretVersionDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionUpdateExample(context),
+			},
+			{
+				ResourceName:            "google_secret_manager_regional_secret_version.secret-version-basic",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"location", "secret", "secret_data_wo", "secret_data_wo_version"},
+			},
+			{
+				Config: testAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionUpdateExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_secret_manager_regional_secret_version.secret-version-basic", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_secret_manager_regional_secret_version.secret-version-basic",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"location", "secret", "secret_data", "secret_data_wo", "secret_data_wo_version"},
+			},
+			{
+				Config: testAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionUpdateExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_secret_manager_regional_secret_version.secret-version-basic", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_secret_manager_regional_secret_version.secret-version-basic",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"location", "secret", "secret_data_wo", "secret_data_wo_version"},
+			},
+		},
+	})
+}
+
+func testAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionUpdateExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_secret_manager_regional_secret" "secret-basic" {
+  secret_id = "%{secret_id}"
+  location  = "us-central1"
+  labels = {
+    label = "my-label"
+  }
+}
+
+resource "google_secret_manager_regional_secret_version" "secret-version-basic" {
+  secret      = google_secret_manager_regional_secret.secret-basic.name
+  secret_data = "%{data}"
+  enabled     = %{enabled}
+}
+`, context)
+}
+
+func TestAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionCmekOutputOnlyExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"data":          "my-tf-test-secret" + randomSuffix,
+		"kms_key_name":  kms.BootstrapKMSKeyWithPurposeInLocationAndName(t, "ENCRYPT_DECRYPT", "us-central1", "tf-secret-manager-managed-central-key5").CryptoKey.Name,
+		"secret_id":     "tf-test-reg-secret" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckSecretManagerRegionalRegionalSecretVersionDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionCmekOutputOnlyExample(context),
+			},
+			{
+				ResourceName:            "google_secret_manager_regional_secret_version.secret-version-cmek",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"location", "secret", "secret_data_wo", "secret_data_wo_version"},
+			},
+		},
+	})
+}
+
+func testAccSecretManagerRegionalRegionalSecretVersion_regionalSecretVersionCmekOutputOnlyExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+data "google_project" "project-ds" {}
+
+resource "google_kms_crypto_key_iam_member" "kms-secret-binding-reg-sec-ver" {
+  crypto_key_id = "%{kms_key_name}"
+  role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+  member        = "serviceAccount:service-${data.google_project.project-ds.number}@gcp-sa-secretmanager.iam.gserviceaccount.com"
+}
+
+resource "google_secret_manager_regional_secret" "regional-secret-reg-sec-ver" {
+  secret_id = "%{secret_id}"
+  location  = "us-central1"
+
+  customer_managed_encryption {
+    kms_key_name = "%{kms_key_name}"
+  }
+
+  depends_on = [google_kms_crypto_key_iam_member.kms-secret-binding-reg-sec-ver]
+}
+
+resource "google_secret_manager_regional_secret_version" "secret-version-cmek" {
+  secret      = google_secret_manager_regional_secret.regional-secret-reg-sec-ver.name
+  secret_data = "%{data}"
 }
 `, context)
 }

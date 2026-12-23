@@ -1334,6 +1334,8 @@ func (r *DeliveryPipelineSerialPipelineStagesStrategyCanaryCustomCanaryDeploymen
 
 		r.Actions = res.Actions
 
+		r.Tasks = res.Tasks
+
 	}
 	return nil
 }
@@ -1380,6 +1382,8 @@ func (r *DeliveryPipelineSerialPipelineStagesStrategyCanaryCustomCanaryDeploymen
 	} else {
 
 		r.Actions = res.Actions
+
+		r.Tasks = res.Tasks
 
 	}
 	return nil

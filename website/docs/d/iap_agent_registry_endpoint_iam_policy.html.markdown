@@ -40,7 +40,7 @@ data "google_iap_agent_registry_endpoint_iam_policy" "policy" {
 
 The following arguments are supported:
 
-* `location` - (Optional) The location of the resource.. Used to find the parent resource to bind the IAM policy to. If not specified,
+* `location` - (Optional) The location of the resource. Used to find the parent resource to bind the IAM policy to. If not specified,
   the value will be parsed from the identifier of the parent resource. If no location is provided in the parent identifier and no
   location is specified, it is taken from the provider configuration.
 * `endpoint_id` - (Required) Used to find the parent resource to bind the IAM policy to

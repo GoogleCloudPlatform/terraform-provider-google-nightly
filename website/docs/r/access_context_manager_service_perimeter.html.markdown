@@ -329,23 +329,6 @@ resource "google_access_context_manager_service_perimeter" "test-access" {
 
 
 ```hcl
-resource "google_access_context_manager_access_policy" "access-policy" {
-  parent = "organizations/123456789"
-  title  = "my policy"
-}
-
-resource "google_access_context_manager_service_perimeter" "service-perimeter" {
-  parent = "accessPolicies/${google_access_context_manager_access_policy.access-policy.name}"
-  name   = "accessPolicies/${google_access_context_manager_access_policy.access-policy.name}/servicePerimeters/restrict_all"
-  title  = "restrict_all"
-  status {
-    # weakened_for_testing is required for unsupported services
-    # drive.googleapis.com is expected to be indefinitely unsupported
-    restricted_services = ["drive.googleapis.com"]
-  }
-
-  weakened_for_testing = true
-}
 ```
 
 ## Argument Reference

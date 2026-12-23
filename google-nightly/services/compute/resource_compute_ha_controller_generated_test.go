@@ -67,7 +67,7 @@ func TestAccComputeHaController_computeHaControllerBasicExample(t *testing.T) {
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
 		CheckDestroy:             testAccCheckComputeHaControllerDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -98,11 +98,13 @@ locals {
 }
 
 data "google_compute_image" "debian_13" {
-  family  = "debian-13"
-  project = "debian-cloud"
+  provider = google-nightly
+  family   = "debian-13"
+  project  = "debian-cloud"
 }
 
 resource "google_compute_region_disk" "regional_disk" {
+  provider                  = google-nightly
   name                      = "%{hac_name}-rd"
   physical_block_size_bytes = 4096
   type                      = "pd-balanced"
@@ -113,6 +115,7 @@ resource "google_compute_region_disk" "regional_disk" {
 }
 
 resource "google_compute_instance" "vm" {
+  provider     = google-nightly
   name         = "%{hac_name}-inst"
   machine_type = "e2-micro"
   zones {
@@ -135,6 +138,7 @@ resource "google_compute_instance" "vm" {
 }
 
 resource "google_compute_ha_controller" "ha_controller" {
+  provider            = google-nightly
   name                = "%{hac_name}"
   region              = local.region
   instance_name       = google_compute_instance.vm.name
@@ -169,7 +173,7 @@ func TestAccComputeHaController_computeHaControllerReservationsExample(t *testin
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
 		CheckDestroy:             testAccCheckComputeHaControllerDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -200,11 +204,13 @@ locals {
 }
 
 data "google_compute_image" "debian_13" {
-  family  = "debian-13"
-  project = "debian-cloud"
+  provider = google-nightly
+  family   = "debian-13"
+  project  = "debian-cloud"
 }
 
 resource "google_compute_region_disk" "regional_disk" {
+  provider                  = google-nightly
   name                      = "%{hac_name}-rd"
   physical_block_size_bytes = 4096
   type                      = "pd-balanced"
@@ -218,8 +224,9 @@ resource "google_compute_region_disk" "regional_disk" {
 # errors after a failover because the Terraform state no longer matches your
 # configuration.
 resource "google_compute_reservation" "reservation_zone1" {
-  name = "%{hac_name}-rv" # same name as in zone 2
-  zone = local.zone1
+  provider = google-nightly
+  name     = "%{hac_name}-rv" # same name as in zone 2
+  zone     = local.zone1
 
   specific_reservation {
     count = 1
@@ -236,8 +243,9 @@ resource "google_compute_reservation" "reservation_zone1" {
 }
 
 resource "google_compute_reservation" "reservation_zone2" {
-  name = "%{hac_name}-rv" # same name as in zone 1
-  zone = local.zone2
+  provider = google-nightly
+  name     = "%{hac_name}-rv" # same name as in zone 1
+  zone     = local.zone2
 
   specific_reservation {
     count = 1
@@ -254,6 +262,7 @@ resource "google_compute_reservation" "reservation_zone2" {
 }
 
 resource "google_compute_instance" "vm" {
+  provider     = google-nightly
   name         = "%{hac_name}-inst"
   machine_type = "e2-micro"
   zones {
@@ -285,6 +294,7 @@ resource "google_compute_instance" "vm" {
 }
 
 resource "google_compute_ha_controller" "ha_controller" {
+  provider            = google-nightly
   name                = "%{hac_name}"
   region              = local.region
   instance_name       = google_compute_instance.vm.name
@@ -342,7 +352,7 @@ func TestAccComputeHaController_computeHaControllerSoleTenancyExample(t *testing
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
 		CheckDestroy:             testAccCheckComputeHaControllerDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -373,11 +383,13 @@ locals {
 }
 
 data "google_compute_image" "debian_13" {
-  family  = "debian-13"
-  project = "debian-cloud"
+  provider = google-nightly
+  family   = "debian-13"
+  project  = "debian-cloud"
 }
 
 resource "google_compute_region_disk" "regional_disk" {
+  provider                  = google-nightly
   name                      = "%{hac_name}-rd"
   physical_block_size_bytes = 4096
   type                      = "pd-balanced"
@@ -388,6 +400,7 @@ resource "google_compute_region_disk" "regional_disk" {
 }
 
 resource "google_compute_node_template" "node_template1" {
+  provider  = google-nightly
   name      = "%{hac_name}-ntmpl"
   region    = local.region
   node_type = "n1-node-96-624"
@@ -398,6 +411,7 @@ resource "google_compute_node_template" "node_template1" {
 }
 
 resource "google_compute_node_template" "node_template2" {
+  provider  = google-nightly
   name      = "%{hac_name}-ntmpl2"
   region    = local.region
   node_type = "n1-node-96-624"
@@ -408,6 +422,7 @@ resource "google_compute_node_template" "node_template2" {
 }
 
 resource "google_compute_node_group" "sole_tenant_group1" {
+  provider      = google-nightly
   name          = "%{hac_name}-stgrp1"
   zone          = local.zone1
   node_template = google_compute_node_template.node_template1.id
@@ -415,6 +430,7 @@ resource "google_compute_node_group" "sole_tenant_group1" {
 }
 
 resource "google_compute_node_group" "sole_tenant_group2" {
+  provider      = google-nightly
   name          = "%{hac_name}-stgrp2"
   zone          = local.zone2
   node_template = google_compute_node_template.node_template2.id
@@ -422,6 +438,7 @@ resource "google_compute_node_group" "sole_tenant_group2" {
 }
 
 resource "google_compute_instance" "vm" {
+  provider     = google-nightly
   name         = "%{hac_name}-inst"
   machine_type = "n1-standard-1"
   zones {
@@ -458,6 +475,7 @@ resource "google_compute_instance" "vm" {
 }
 
 resource "google_compute_ha_controller" "ha_controller" {
+  provider            = google-nightly
   name                = "%{hac_name}"
   region              = local.region
   instance_name       = google_compute_instance.vm.name
@@ -502,7 +520,7 @@ func TestAccComputeHaController_computeHaControllerBackendServiceExample(t *test
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
 		CheckDestroy:             testAccCheckComputeHaControllerDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -534,11 +552,13 @@ locals {
 }
 
 data "google_compute_image" "debian_13" {
-  family  = "debian-13"
-  project = "debian-cloud"
+  provider = google-nightly
+  family   = "debian-13"
+  project  = "debian-cloud"
 }
 
 resource "google_compute_region_disk" "regional_disk" {
+  provider                  = google-nightly
   name                      = "%{hac_name}-rd"
   physical_block_size_bytes = 4096
   type                      = "pd-balanced"
@@ -549,6 +569,7 @@ resource "google_compute_region_disk" "regional_disk" {
 }
 
 resource "google_compute_instance" "vm" {
+  provider     = google-nightly
   name         = "%{hac_name}-inst"
   machine_type = "e2-micro"
   zones {
@@ -571,6 +592,7 @@ resource "google_compute_instance" "vm" {
 }
 
 resource "google_compute_region_backend_service" "backend_service" {
+  provider              = google-nightly
   name                  = "%{hac_name}-bs"
   region                = local.region
   protocol              = "UNSPECIFIED"
@@ -585,6 +607,7 @@ resource "google_compute_region_backend_service" "backend_service" {
 }
 
 resource "google_compute_ha_controller" "ha_controller" {
+  provider            = google-nightly
   name                = "%{hac_name}"
   region              = local.region
   instance_name       = google_compute_instance.vm.name
@@ -623,7 +646,7 @@ func TestAccComputeHaController_computeHaControllerMultiNicStaticIpExample(t *te
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
 		CheckDestroy:             testAccCheckComputeHaControllerDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -654,15 +677,18 @@ locals {
 }
 
 data "google_compute_image" "debian_13" {
-  family  = "debian-13"
-  project = "debian-cloud"
+  provider = google-nightly
+  family   = "debian-13"
+  project  = "debian-cloud"
 }
 
 data "google_compute_network" "net_0" {
-  name = "%{network_0_name}"
+  provider = google-nightly
+  name     = "%{network_0_name}"
 }
 
 resource "google_compute_subnetwork" "subnet_0" {
+  provider      = google-nightly
   name          = "%{hac_name}-sub0"
   ip_cidr_range = "10.0.1.0/24"
   region        = local.region
@@ -670,10 +696,12 @@ resource "google_compute_subnetwork" "subnet_0" {
 }
 
 data "google_compute_network" "net_1" {
-  name = "%{network_1_name}"
+  provider = google-nightly
+  name     = "%{network_1_name}"
 }
 
 resource "google_compute_subnetwork" "subnet_1" {
+  provider      = google-nightly
   name          = "%{hac_name}-sub1"
   ip_cidr_range = "10.0.2.0/24"
   region        = local.region
@@ -681,6 +709,7 @@ resource "google_compute_subnetwork" "subnet_1" {
 }
 
 resource "google_compute_address" "ipv4_nic0_zone1" {
+  provider     = google-nightly
   name         = "%{hac_name}-v4-n0-z1"
   region       = local.region
   subnetwork   = google_compute_subnetwork.subnet_0.id
@@ -689,6 +718,7 @@ resource "google_compute_address" "ipv4_nic0_zone1" {
 }
 
 resource "google_compute_address" "ipv4_nic0_zone2" {
+  provider     = google-nightly
   name         = "%{hac_name}-v4-n0-z2"
   region       = local.region
   subnetwork   = google_compute_subnetwork.subnet_0.id
@@ -697,6 +727,7 @@ resource "google_compute_address" "ipv4_nic0_zone2" {
 }
 
 resource "google_compute_address" "ipv4_nic1_zone1" {
+  provider     = google-nightly
   name         = "%{hac_name}-v4-n1-z1"
   region       = local.region
   subnetwork   = google_compute_subnetwork.subnet_1.id
@@ -705,6 +736,7 @@ resource "google_compute_address" "ipv4_nic1_zone1" {
 }
 
 resource "google_compute_address" "ipv4_nic1_zone2" {
+  provider     = google-nightly
   name         = "%{hac_name}-v4-n1-z2"
   region       = local.region
   subnetwork   = google_compute_subnetwork.subnet_1.id
@@ -713,6 +745,7 @@ resource "google_compute_address" "ipv4_nic1_zone2" {
 }
 
 resource "google_compute_region_disk" "regional_disk" {
+  provider                  = google-nightly
   name                      = "%{hac_name}-rd"
   physical_block_size_bytes = 4096
   type                      = "pd-balanced"
@@ -723,6 +756,7 @@ resource "google_compute_region_disk" "regional_disk" {
 }
 
 resource "google_compute_instance" "vm" {
+  provider     = google-nightly
   name         = "%{hac_name}-inst"
   machine_type = "e2-micro"
   zones {
@@ -765,6 +799,7 @@ resource "google_compute_instance" "vm" {
 }
 
 resource "google_compute_ha_controller" "ha_controller" {
+  provider            = google-nightly
   name                = "%{hac_name}"
   region              = local.region
   instance_name       = google_compute_instance.vm.name

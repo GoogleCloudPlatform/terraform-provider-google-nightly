@@ -55,7 +55,6 @@ func TestAccCloudfunctions2functionIamBindingGenerated(t *testing.T) {
 
 		"bucket_name": "tf-test-gcf-source" + randomSuffix,
 		"function":    "tf-test-function-v2" + randomSuffix,
-		"zip_path":    "./test-fixtures/function-source.zip",
 	}
 
 	acctest.VcrTest(t, resource.TestCase{
@@ -102,7 +101,6 @@ func TestAccCloudfunctions2functionIamMemberGenerated(t *testing.T) {
 
 		"bucket_name": "tf-test-gcf-source" + randomSuffix,
 		"function":    "tf-test-function-v2" + randomSuffix,
-		"zip_path":    "./test-fixtures/function-source.zip",
 	}
 
 	acctest.VcrTest(t, resource.TestCase{
@@ -142,7 +140,6 @@ func TestAccCloudfunctions2functionIamPolicyGenerated(t *testing.T) {
 
 		"bucket_name": "tf-test-gcf-source" + randomSuffix,
 		"function":    "tf-test-function-v2" + randomSuffix,
-		"zip_path":    "./test-fixtures/function-source.zip",
 	}
 
 	acctest.VcrTest(t, resource.TestCase{
@@ -192,7 +189,7 @@ resource "google_storage_bucket" "bucket" {
 resource "google_storage_bucket_object" "object" {
   name   = "function-source.zip"
   bucket = google_storage_bucket.bucket.name
-  source = "%{zip_path}"  # Add path to the zipped function source code
+  source = "../../test-fixtures/function-source.zip"  # Add path to the zipped function source code
 }
  
 resource "google_cloudfunctions2_function" "function" {
@@ -243,7 +240,7 @@ resource "google_storage_bucket" "bucket" {
 resource "google_storage_bucket_object" "object" {
   name   = "function-source.zip"
   bucket = google_storage_bucket.bucket.name
-  source = "%{zip_path}"  # Add path to the zipped function source code
+  source = "../../test-fixtures/function-source.zip"  # Add path to the zipped function source code
 }
  
 resource "google_cloudfunctions2_function" "function" {
@@ -309,7 +306,7 @@ resource "google_storage_bucket" "bucket" {
 resource "google_storage_bucket_object" "object" {
   name   = "function-source.zip"
   bucket = google_storage_bucket.bucket.name
-  source = "%{zip_path}"  # Add path to the zipped function source code
+  source = "../../test-fixtures/function-source.zip"  # Add path to the zipped function source code
 }
  
 resource "google_cloudfunctions2_function" "function" {
@@ -362,7 +359,7 @@ resource "google_storage_bucket" "bucket" {
 resource "google_storage_bucket_object" "object" {
   name   = "function-source.zip"
   bucket = google_storage_bucket.bucket.name
-  source = "%{zip_path}"  # Add path to the zipped function source code
+  source = "../../test-fixtures/function-source.zip"  # Add path to the zipped function source code
 }
  
 resource "google_cloudfunctions2_function" "function" {
@@ -413,7 +410,7 @@ resource "google_storage_bucket" "bucket" {
 resource "google_storage_bucket_object" "object" {
   name   = "function-source.zip"
   bucket = google_storage_bucket.bucket.name
-  source = "%{zip_path}"  # Add path to the zipped function source code
+  source = "../../test-fixtures/function-source.zip"  # Add path to the zipped function source code
 }
  
 resource "google_cloudfunctions2_function" "function" {

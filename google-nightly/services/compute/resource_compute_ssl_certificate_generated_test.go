@@ -78,7 +78,7 @@ func TestAccComputeSslCertificate_sslCertificateBasicExample(t *testing.T) {
 				ResourceName:            "google_compute_ssl_certificate.default",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"name_prefix", "private_key", "private_key_wo", "private_key_wo_version"},
+				ImportStateVerifyIgnore: []string{"name_prefix", "private_key", "private_key_wo", "private_key_wo_version", "self_managed.0.private_key", "self_managed.0.private_key_wo", "self_managed.0.private_key_wo_version"},
 			},
 			{
 				ResourceName:       "google_compute_ssl_certificate.default",
@@ -129,7 +129,7 @@ func TestAccComputeSslCertificate_sslCertificateBasicWriteonlyExample(t *testing
 				ResourceName:            "google_compute_ssl_certificate.default",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"name_prefix", "private_key", "private_key_wo", "private_key_wo_version"},
+				ImportStateVerifyIgnore: []string{"name_prefix", "private_key", "private_key_wo", "private_key_wo_version", "self_managed.0.private_key", "self_managed.0.private_key_wo", "self_managed.0.private_key_wo_version"},
 			},
 			{
 				ResourceName:       "google_compute_ssl_certificate.default",
@@ -185,7 +185,7 @@ func TestAccComputeSslCertificate_sslCertificateRandomProviderExample(t *testing
 				ResourceName:            "google_compute_ssl_certificate.default",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"private_key", "private_key_wo", "private_key_wo_version"},
+				ImportStateVerifyIgnore: []string{"private_key", "private_key_wo", "private_key_wo_version", "self_managed.0.private_key", "self_managed.0.private_key_wo", "self_managed.0.private_key_wo_version"},
 			},
 			{
 				ResourceName:       "google_compute_ssl_certificate.default",
@@ -253,7 +253,7 @@ func TestAccComputeSslCertificate_sslCertificateTargetHttpsProxiesExample(t *tes
 				ResourceName:            "google_compute_ssl_certificate.default",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"name_prefix", "private_key", "private_key_wo", "private_key_wo_version"},
+				ImportStateVerifyIgnore: []string{"name_prefix", "private_key", "private_key_wo", "private_key_wo_version", "self_managed.0.private_key", "self_managed.0.private_key_wo", "self_managed.0.private_key_wo_version"},
 			},
 			{
 				ResourceName:       "google_compute_ssl_certificate.default",
@@ -330,6 +330,115 @@ resource "google_compute_http_health_check" "default" {
   request_path       = "/"
   check_interval_sec = 1
   timeout_sec        = 1
+}
+`, context)
+}
+
+func TestAccComputeSslCertificate_sslCertificateSelfManagedExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"cert_name":     "tf-test-my-certificate" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.AssertRequestApiVersion(t, "projects/{{project}}/global/sslCertificates", compute.ComputeSslCertificateApiVersion)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckComputeSslCertificateDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccComputeSslCertificate_sslCertificateSelfManagedExample(context),
+			},
+			{
+				ResourceName:            "google_compute_ssl_certificate.default",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"private_key", "private_key_wo", "private_key_wo_version", "self_managed.0.private_key", "self_managed.0.private_key_wo", "self_managed.0.private_key_wo_version"},
+			},
+			{
+				ResourceName:       "google_compute_ssl_certificate.default",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccComputeSslCertificate_sslCertificateSelfManagedExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_compute_ssl_certificate" "default" {
+  name        = "%{cert_name}"
+  description = "a description"
+
+  self_managed {
+    certificate = file("test-fixtures/test.crt")
+    private_key = file("test-fixtures/test.key")
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+`, context)
+}
+
+func TestAccComputeSslCertificate_sslCertificateSelfManagedWriteonlyExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"cert_name":     "tf-test-my-certificate" + randomSuffix,
+		"random_suffix": randomSuffix,
+	}
+
+	acctest.AssertRequestApiVersion(t, "projects/{{project}}/global/sslCertificates", compute.ComputeSslCertificateApiVersion)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckComputeSslCertificateDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccComputeSslCertificate_sslCertificateSelfManagedWriteonlyExample(context),
+			},
+			{
+				ResourceName:            "google_compute_ssl_certificate.default",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"private_key", "private_key_wo", "private_key_wo_version", "self_managed.0.private_key", "self_managed.0.private_key_wo", "self_managed.0.private_key_wo_version"},
+			},
+			{
+				ResourceName:       "google_compute_ssl_certificate.default",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccComputeSslCertificate_sslCertificateSelfManagedWriteonlyExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_compute_ssl_certificate" "default" {
+  name        = "%{cert_name}"
+  description = "a description"
+
+  self_managed {
+    certificate            = file("test-fixtures/test.crt")
+    private_key_wo         = file("test-fixtures/test.key")
+    private_key_wo_version = parseint(filesha256("test-fixtures/test.key"), 16) % pow(2, 32)
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 `, context)
 }

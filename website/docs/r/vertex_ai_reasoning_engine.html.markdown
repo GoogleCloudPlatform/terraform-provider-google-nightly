@@ -48,7 +48,7 @@ resource "google_vertex_ai_reasoning_engine" "reasoning_engine" {
   spec {
     source_code_spec {
       inline_source {
-        source_archive = filebase64("./test-fixtures/source.tar.gz")
+        source_archive = filebase64("/path/to/source.tar.gz")
       }
 
       python_spec {
@@ -147,7 +147,7 @@ resource "google_vertex_ai_reasoning_engine" "reasoning_engine" {
   spec {
     source_code_spec {
       inline_source {
-        source_archive = filebase64("./test-fixtures/agent_src.tar.gz")
+        source_archive = filebase64("/path/to/agent_src.tar.gz")
       }
 
       image_spec {
@@ -191,7 +191,7 @@ resource "google_vertex_ai_reasoning_engine" "tenant_mds" {
   spec {
     source_code_spec {
       inline_source {
-        source_archive = filebase64("./test-fixtures/mds_agent_src.tar.gz")
+        source_archive = filebase64("/path/to/mds_agent_src.tar.gz")
       }
 
       python_spec {
@@ -267,19 +267,19 @@ resource "google_vertex_ai_reasoning_engine" "reasoning_engine" {
 resource "google_storage_bucket_object" "bucket_obj_requirements_txt" {
   name   = "requirements.txt"
   bucket = google_storage_bucket.bucket.id
-  source = "./test-fixtures/requirements_adk.txt"
+  source = "/path/to/requirements_adk.txt"
 }
 
 resource "google_storage_bucket_object" "bucket_obj_pickle" {
   name   = "code.pkl"
   bucket = google_storage_bucket.bucket.id
-  source = "./test-fixtures/pickle_adk.pkl"
+  source = "/path/to/pickle_adk.pkl"
 }
 
 resource "google_storage_bucket_object" "bucket_obj_dependencies_tar_gz" {
   name   = "dependencies.tar.gz"
   bucket = google_storage_bucket.bucket.id
-  source = "./test-fixtures/dependencies_adk.tar.gz"
+  source = "/path/to/dependencies_adk.tar.gz"
 }
 
 resource "google_storage_bucket" "bucket" {
@@ -473,19 +473,19 @@ resource "google_storage_bucket" "bucket" {
 resource "google_storage_bucket_object" "bucket_obj_requirements_txt" {
   name   = "requirements.txt"
   bucket = google_storage_bucket.bucket.id
-  source = "./test-fixtures/requirements_adk.txt"
+  source = "/path/to/requirements_adk.txt"
 }
 
 resource "google_storage_bucket_object" "bucket_obj_pickle" {
   name   = "code.pkl"
   bucket = google_storage_bucket.bucket.id
-  source = "./test-fixtures/pickle_adk.pkl"
+  source = "/path/to/pickle_adk.pkl"
 }
 
 resource "google_storage_bucket_object" "bucket_obj_dependencies_tar_gz" {
   name   = "dependencies.tar.gz"
   bucket = google_storage_bucket.bucket.id
-  source = "./test-fixtures/dependencies_adk.tar.gz"
+  source = "/path/to/dependencies_adk.tar.gz"
 }
 
 resource "google_service_account" "service_account" {
@@ -821,7 +821,7 @@ resource "google_vertex_ai_reasoning_engine" "reasoning_engine" {
 
     source_code_spec {
       inline_source {
-        source_archive = filebase64("./test-fixtures/source.tar.gz")
+        source_archive = filebase64("/path/to/source.tar.gz")
       }
 
       python_spec {
@@ -1285,8 +1285,11 @@ When set to "DELETE", deleting the resource is permitted.
   Structure is [documented below](#nested_spec_deployment_spec_agent_gateway_config).
 
 * `keep_alive_probe` -
-  (Optional, [Beta](../guides/provider_versions.html.markdown))
-  Optional. Specifies the configuration for keep-alive probe.
+  (Optional)
+  Specifies the configuration for keep-alive probe.
+  Contains configuration on a specified endpoint that a deployment host should use to keep the container alive based on the probe settings.
+  Pass an empty block (`keep_alive_probe {}`) to use the default keep-alive probe (`max_seconds = 3600`), which is supported for managed `AdkApp` (`spec.agent_framework = "google-adk"`) deployments and `spec.source_code_spec.image_spec` deployments running `AdkApp` (other managed frameworks do not support the default probe).
+  Custom `http_get` and `max_seconds` settings are only supported when deploying via `spec.container_spec` or `spec.source_code_spec.image_spec`.
   Structure is [documented below](#nested_spec_deployment_spec_keep_alive_probe).
 
 * `dedicated_ingress_endpoint_enabled` -
@@ -1419,18 +1422,18 @@ When set to "DELETE", deleting the resource is permitted.
 
 * `max_seconds` -
   (Optional)
-  Optional. Specifies the maximum duration (in seconds) to keep the instance alive via this probe. Can be a maximum of 3600 seconds (1 hour).
+  Specifies the maximum duration (in seconds) to keep the instance alive via this probe after the last request completes. Can be between 900 and 3600 seconds (15 minutes to 1 hour). Defaults to 900 seconds when `http_get` is specified, or 3600 seconds when an empty `keep_alive_probe` is used.
 
 
 <a name="nested_spec_deployment_spec_keep_alive_probe_http_get"></a>The `http_get` block supports:
 
 * `path` -
   (Required)
-  Required. Specifies the path of the HTTP GET request (e.g., `"/is_busy"`).
+  Specifies the path of the HTTP GET request (e.g., `"/is_busy"`).
 
 * `port` -
   (Optional)
-  Optional. Specifies the port number on the container to which the request is sent.
+  Specifies the port number on the container to which the request is sent.
 
 <a name="nested_spec_package_spec"></a>The `package_spec` block supports:
 

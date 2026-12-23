@@ -133,6 +133,16 @@ The following arguments are supported:
   Note: If mlDisabled setting is set to true, then this intent is not taken into account during inference in ML
   ONLY match mode. Also, auto-markup in the UI is turned off.
 
+* `live_agent_handoff` -
+  (Optional)
+  Indicates that a live agent should be brought in to handle the interaction with the user. In most cases, when
+  you set this flag to true, you would also want to set end_interaction to true as well. Default is false.
+
+* `end_interaction` -
+  (Optional)
+  Indicates that this intent ends an interaction. Some integrations (e.g., Actions on Google or Dialogflow phone
+  gateway) use this information to close interaction with an end user. Default is false.
+
 * `input_context_names` -
   (Optional)
   The list of context names required for this intent to be triggered.
@@ -148,6 +158,13 @@ The following arguments are supported:
   (Optional)
   The name of the action associated with the intent.
   Note: The action name must not contain whitespaces.
+
+* `output_contexts` -
+  (Optional)
+  The collection of contexts that are activated when the intent is matched. Context messages in this collection
+  should not set the parameters field. Setting the lifespan_count to 0 will reset the context when the intent is
+  matched.
+  Structure is [documented below](#nested_output_contexts).
 
 * `reset_contexts` -
   (Optional)
@@ -184,6 +201,23 @@ The following arguments are supported:
 	management without updating or deleting the resource in the API.
 	When set to "DELETE", deleting the resource is allowed.
 
+
+<a name="nested_output_contexts"></a>The `output_contexts` block supports:
+
+* `name` -
+  (Required)
+  The unique identifier of the context.
+  Format: projects/<Project ID>/agent/sessions/-/contexts/<Context ID>.
+
+* `lifespan_count` -
+  (Optional)
+  The number of conversational query requests after which the context expires. The default is 0. If set to
+  0, the context expires immediately. Contexts expire automatically after 20 minutes if there are no
+  matching queries.
+
+* `parameters` -
+  (Optional)
+  The collection of parameters associated with this context as a JSON-encoded object string.
 
 <a name="nested_training_phrases"></a>The `training_phrases` block supports:
 

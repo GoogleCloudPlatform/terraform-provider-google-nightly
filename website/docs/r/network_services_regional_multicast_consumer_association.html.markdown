@@ -41,17 +41,20 @@ To get more information about RegionalMulticastConsumerAssociation, see:
 
 ```hcl
 resource "google_compute_network" "default" {
+  provider                = google-nightly
   name                    = "test-network-rmca"
   auto_create_subnetworks = false
 }
 
 resource "google_network_services_multicast_domain" "default" {
+  provider            = google-nightly
   multicast_domain_id = "test-domain-rmca"
   location            = "global"
   admin_network       = google_compute_network.default.id
 }
 
 resource "google_network_services_regional_multicast_domain_activation" "default" {
+  provider                                = google-nightly
   regional_multicast_domain_activation_id = "test-domain-activation-rmca"
   location                                = "us-central1"
   multicast_domain                        = google_network_services_multicast_domain.default.id
@@ -62,6 +65,7 @@ resource "google_network_services_regional_multicast_domain_activation" "default
 }
 
 resource "google_network_services_regional_multicast_consumer_association" rmca_test {
+  provider                                   = google-nightly
   regional_multicast_consumer_association_id = "test-consumer-association-rmca"
   location                                   = "us-central1"
   network                                    = google_compute_network.default.id

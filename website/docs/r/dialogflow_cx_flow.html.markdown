@@ -600,6 +600,16 @@ The following arguments are supported:
   Knowledge connector configuration.
   Structure is [documented below](#nested_knowledge_connector_settings).
 
+* `input_parameter_definitions` -
+  (Optional)
+  Defined structured input parameters for this flow.
+  Structure is [documented below](#nested_input_parameter_definitions).
+
+* `output_parameter_definitions` -
+  (Optional)
+  Defined structured output parameters for this flow.
+  Structure is [documented below](#nested_output_parameter_definitions).
+
 * `parent` -
   (Optional)
   The agent to create a flow for.
@@ -1590,6 +1600,122 @@ The Default Start Flow cannot be deleted; deleting the `google_dialogflow_cx_flo
   * DOCUMENTS: Documents are processed as documents.
   * CHUNKS: Documents are converted to chunks.
   Possible values are: `DOCUMENTS`, `CHUNKS`.
+
+<a name="nested_input_parameter_definitions"></a>The `input_parameter_definitions` block supports:
+
+* `name` -
+  (Required)
+  Name of parameter.
+
+* `description` -
+  (Optional)
+  Human-readable description of the parameter. Limited to 300 characters.
+
+* `type_schema` -
+  (Required)
+  Type schema of parameter.
+  Structure is [documented below](#nested_input_parameter_definitions_type_schema).
+
+
+<a name="nested_input_parameter_definitions_type_schema"></a>The `type_schema` block supports:
+
+* `inline_schema` -
+  (Optional)
+  Set if this is an inline schema definition.
+  This field is part of a union field `schema`: Only one of `inlineSchema` or `schemaReference` may be set.
+  Structure is [documented below](#nested_input_parameter_definitions_type_schema_inline_schema).
+
+* `schema_reference` -
+  (Optional)
+  Set if this is a schema reference.
+  This field is part of a union field `schema`: Only one of `inlineSchema` or `schemaReference` may be set.
+  Structure is [documented below](#nested_input_parameter_definitions_type_schema_schema_reference).
+
+
+<a name="nested_input_parameter_definitions_type_schema_inline_schema"></a>The `inline_schema` block supports:
+
+* `type` -
+  (Required)
+  Data type of the schema.
+  * STRING: Represents any string value.
+  * NUMBER: Represents any number value.
+  * BOOLEAN: Represents a boolean value.
+  * ARRAY: Represents a repeated value.
+  Possible values are: `STRING`, `NUMBER`, `BOOLEAN`, `ARRAY`.
+
+* `items` -
+  (Optional)
+  Schema of the elements if this is an ARRAY type.
+  This field uses JSON data as a string. The value provided must be a valid JSON representation of a TypeSchema object.
+
+<a name="nested_input_parameter_definitions_type_schema_schema_reference"></a>The `schema_reference` block supports:
+
+* `tool` -
+  (Required)
+  The tool that contains this schema definition.
+  Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>`.
+
+* `schema` -
+  (Required)
+  The name of the schema.
+
+<a name="nested_output_parameter_definitions"></a>The `output_parameter_definitions` block supports:
+
+* `name` -
+  (Required)
+  Name of parameter.
+
+* `description` -
+  (Optional)
+  Human-readable description of the parameter. Limited to 300 characters.
+
+* `type_schema` -
+  (Required)
+  Type schema of parameter.
+  Structure is [documented below](#nested_output_parameter_definitions_type_schema).
+
+
+<a name="nested_output_parameter_definitions_type_schema"></a>The `type_schema` block supports:
+
+* `inline_schema` -
+  (Optional)
+  Set if this is an inline schema definition.
+  This field is part of a union field `schema`: Only one of `inlineSchema` or `schemaReference` may be set.
+  Structure is [documented below](#nested_output_parameter_definitions_type_schema_inline_schema).
+
+* `schema_reference` -
+  (Optional)
+  Set if this is a schema reference.
+  This field is part of a union field `schema`: Only one of `inlineSchema` or `schemaReference` may be set.
+  Structure is [documented below](#nested_output_parameter_definitions_type_schema_schema_reference).
+
+
+<a name="nested_output_parameter_definitions_type_schema_inline_schema"></a>The `inline_schema` block supports:
+
+* `type` -
+  (Required)
+  Data type of the schema.
+  * STRING: Represents any string value.
+  * NUMBER: Represents any number value.
+  * BOOLEAN: Represents a boolean value.
+  * ARRAY: Represents a repeated value.
+  Possible values are: `STRING`, `NUMBER`, `BOOLEAN`, `ARRAY`.
+
+* `items` -
+  (Optional)
+  Schema of the elements if this is an ARRAY type.
+  This field uses JSON data as a string. The value provided must be a valid JSON representation of a TypeSchema object.
+
+<a name="nested_output_parameter_definitions_type_schema_schema_reference"></a>The `schema_reference` block supports:
+
+* `tool` -
+  (Required)
+  The tool that contains this schema definition.
+  Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>`.
+
+* `schema` -
+  (Required)
+  The name of the schema.
 
 ## Attributes Reference
 

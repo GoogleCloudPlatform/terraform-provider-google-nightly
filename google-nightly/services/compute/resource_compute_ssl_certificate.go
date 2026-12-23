@@ -138,12 +138,14 @@ func ResourceComputeSslCertificate() *schema.Resource {
 		Schema: map[string]*schema.Schema{
 			"certificate": {
 				Type:     schema.TypeString,
-				Required: true,
+				Computed: true,
+				Optional: true,
 				ForceNew: true,
 				Description: `The certificate in PEM format.
 The certificate chain must be no greater than 5 certs long.
 The chain must include at least one intermediate cert.`,
-				Sensitive: true,
+				Sensitive:    true,
+				ExactlyOneOf: []string{"certificate", "self_managed"},
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -171,17 +173,17 @@ These are in the same namespace as the managed SSL certificates.`,
 				Type:             schema.TypeString,
 				Optional:         true,
 				ForceNew:         true,
-				DiffSuppressFunc: sha256DiffSuppress,
+				DiffSuppressFunc: SslCertificatePrivateKeyDiffSuppress,
 				Description:      `The write-only private key in PEM format.`,
 				Sensitive:        true,
-				ExactlyOneOf:     []string{"private_key", "private_key_wo"},
+				ExactlyOneOf:     []string{"private_key", "self_managed", "private_key_wo"},
 			},
 			"private_key_wo": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Description:  `The write-only private key in PEM format.`,
 				WriteOnly:    true,
-				ExactlyOneOf: []string{"private_key", "private_key_wo"},
+				ExactlyOneOf: []string{"private_key", "self_managed", "private_key_wo"},
 				RequiredWith: []string{"private_key_wo_version"},
 			},
 			"private_key_wo_version": {
@@ -190,6 +192,54 @@ These are in the same namespace as the managed SSL certificates.`,
 				ForceNew:     true,
 				Description:  `Triggers update of 'private_key_wo' write-only. Increment this value when an update to 'private_key_wo' is needed. For more info see [updating write-only arguments](/docs/providers/google/guides/using_write_only_arguments.html#updating-write-only-arguments)`,
 				RequiredWith: []string{"private_key_wo"},
+			},
+			"self_managed": {
+				Type:             schema.TypeList,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: SslCertificateSelfManagedDiffSuppress,
+				Description:      `Configuration and status of a self-managed SSL certificate.`,
+				MaxItems:         1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"certificate": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+							Description: `A local certificate file. The certificate must be in PEM format.
+The certificate chain must be no greater than 5 certs long.
+The chain must include at least one intermediate cert.`,
+							Sensitive: true,
+						},
+						"private_key": {
+							Type:             schema.TypeString,
+							Optional:         true,
+							ForceNew:         true,
+							DiffSuppressFunc: SslCertificatePrivateKeyDiffSuppress,
+							Description: `A write-only private key in PEM format. Only insert requests will
+include this field.`,
+							Sensitive:    true,
+							ExactlyOneOf: []string{"self_managed.0.private_key", "self_managed.0.private_key_wo"},
+						},
+						"private_key_wo": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `A write-only private key in PEM format. Only insert requests will
+include this field.`,
+							WriteOnly:    true,
+							ExactlyOneOf: []string{"self_managed.0.private_key", "self_managed.0.private_key_wo"},
+							RequiredWith: []string{"self_managed.0.private_key_wo_version"},
+						},
+						"private_key_wo_version": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							ForceNew:     true,
+							Description:  `Triggers update of 'private_key_wo' write-only. Increment this value when an update to 'private_key_wo' is needed. For more info see [updating write-only arguments](/docs/providers/google/guides/using_write_only_arguments.html#updating-write-only-arguments)`,
+							RequiredWith: []string{"self_managed.0.private_key_wo"},
+						},
+					},
+				},
+				ConflictsWith: []string{"certificate", "private_key"},
 			},
 			"certificate_id": {
 				Type:        schema.TypeInt,
@@ -283,11 +333,22 @@ func resourceComputeSslCertificateCreate(d *schema.ResourceData, meta interface{
 	} else if v, ok := d.GetOkExists("private_key"); !tpgresource.IsEmptyValue(reflect.ValueOf(privateKeyProp)) && (ok || !reflect.DeepEqual(v, privateKeyProp)) {
 		obj["privateKey"] = privateKeyProp
 	}
+	selfManagedProp, err := expandComputeSslCertificateSelfManaged(d.Get("self_managed"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("self_managed"); !tpgresource.IsEmptyValue(reflect.ValueOf(selfManagedProp)) && (ok || !reflect.DeepEqual(v, selfManagedProp)) {
+		obj["selfManaged"] = selfManagedProp
+	}
 	privateKeyWoProp, err := expandComputeSslCertificatePrivateKeyWo(tpgresource.GetRawConfigAttributeAsString(d, "private_key_wo"), d, config)
 	if err != nil {
 		return err
 	} else if v, ok := d.GetOkExists("private_key_wo"); !tpgresource.IsEmptyValue(reflect.ValueOf(privateKeyWoProp)) && (ok || !reflect.DeepEqual(v, privateKeyWoProp)) {
 		obj["privateKey"] = privateKeyWoProp
+	}
+
+	obj, err = resourceComputeSslCertificateEncoder(d, meta, obj)
+	if err != nil {
+		return err
 	}
 
 	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.VersionedUrl(Product, config)+"projects/{{project}}/global/sslCertificates")
@@ -572,6 +633,35 @@ func flattenComputeSslCertificateName(v interface{}, d *schema.ResourceData, con
 	return v
 }
 
+func flattenComputeSslCertificateSelfManaged(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["certificate"] =
+		flattenComputeSslCertificateSelfManagedCertificate(original["certificate"], d, config)
+	transformed["private_key"] =
+		flattenComputeSslCertificateSelfManagedPrivateKey(original["privateKey"], d, config)
+	transformed["private_key_wo_version"] =
+		flattenComputeSslCertificateSelfManagedPrivateKeyWoVersion(original["privateKeyWoVersion"], d, config)
+	return []interface{}{transformed}
+}
+func flattenComputeSslCertificateSelfManagedCertificate(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeSslCertificateSelfManagedPrivateKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return d.Get("self_managed.0.private_key")
+}
+
+func flattenComputeSslCertificateSelfManagedPrivateKeyWoVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return d.Get("self_managed.0.private_key_wo_version")
+}
+
 func flattenComputeSslCertificatePrivateKeyWoVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return d.Get("private_key_wo_version")
 }
@@ -611,8 +701,68 @@ func expandComputeSslCertificatePrivateKey(v interface{}, d tpgresource.Terrafor
 	return v, nil
 }
 
+func expandComputeSslCertificateSelfManaged(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCertificate, err := expandComputeSslCertificateSelfManagedCertificate(original["certificate"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCertificate); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["certificate"] = transformedCertificate
+	}
+
+	transformedPrivateKey, err := expandComputeSslCertificateSelfManagedPrivateKey(original["private_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateKey"] = transformedPrivateKey
+	}
+
+	transformedPrivateKeyWo, err := expandComputeSslCertificateSelfManagedPrivateKeyWo(tpgresource.GetRawConfigAttributeAsString(d.(*schema.ResourceData), "self_managed.0.private_key_wo"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPrivateKeyWo); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["privateKey"] = transformedPrivateKeyWo
+	}
+
+	return transformed, nil
+}
+
+func expandComputeSslCertificateSelfManagedCertificate(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeSslCertificateSelfManagedPrivateKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeSslCertificateSelfManagedPrivateKeyWo(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeSslCertificateSelfManagedPrivateKeyWoVersion(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandComputeSslCertificatePrivateKeyWo(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func resourceComputeSslCertificateEncoder(d *schema.ResourceData, meta interface{}, obj map[string]interface{}) (map[string]interface{}, error) {
+	if _, ok := obj["selfManaged"]; ok {
+		obj["type"] = "SELF_MANAGED"
+	}
+
+	return obj, nil
 }
 
 func ResourceComputeSslCertificateFlatten(d *schema.ResourceData, meta interface{}, res map[string]interface{}, config *transport_tpg.Config, project string, userAgent string, billingProject string, url string, headers http.Header) error {
@@ -634,6 +784,9 @@ func ResourceComputeSslCertificateFlatten(d *schema.ResourceData, meta interface
 		return fmt.Errorf("Error reading SslCertificate: %s", err)
 	}
 	if err = d.Set("name", flattenComputeSslCertificateName(res["name"], d, config)); err != nil {
+		return fmt.Errorf("Error reading SslCertificate: %s", err)
+	}
+	if err = d.Set("self_managed", flattenComputeSslCertificateSelfManaged(res["selfManaged"], d, config)); err != nil {
 		return fmt.Errorf("Error reading SslCertificate: %s", err)
 	}
 	if err = d.Set("private_key_wo_version", flattenComputeSslCertificatePrivateKeyWoVersion(res["privateKeyWoVersion"], d, config)); err != nil {

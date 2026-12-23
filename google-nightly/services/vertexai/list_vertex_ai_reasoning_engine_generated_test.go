@@ -1,5 +1,4 @@
 // Copyright IBM Corp. 2014, 2026
-// Copyright 2026 Google LLC
 // SPDX-License-Identifier: MPL-2.0
 
 // ----------------------------------------------------------------------------
@@ -63,7 +62,7 @@ func TestAccVertexAIReasoningEngineListQuery_generated(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
 		CheckDestroy:             testAccCheckVertexAIReasoningEngineDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -98,7 +97,7 @@ func TestAccVertexAIReasoningEngineListQuery_generated(t *testing.T) {
 func testAccVertexAIReasoningEngine_vertexAiReasoningEngineDeletionPolicyExampleListQuery(context map[string]interface{}) string {
 	return acctest.Nprintf(`
 list "google_vertex_ai_reasoning_engine" "list_query" {
-    provider = google-beta
+    provider = google
 	limit = 10000
     config {
     }

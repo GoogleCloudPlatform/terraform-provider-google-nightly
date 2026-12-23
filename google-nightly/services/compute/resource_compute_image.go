@@ -150,6 +150,13 @@ the first character must be a lowercase letter, and all following
 characters must be a dash, lowercase letter, or digit, except the
 last character, which cannot be a dash.`,
 			},
+			"architecture": {
+				Type:         schema.TypeString,
+				Computed:     true,
+				Optional:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"ARM64", "X86_64", ""}),
+				Description:  `The architecture of the image. Valid values are ARM64 or X86_64. Possible values: ["ARM64", "X86_64"]`,
+			},
 			"description": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -239,6 +246,16 @@ RFC 4648 base64 to either encrypt or decrypt this resource.`,
 **Note**: This field is non-authoritative, and will only manage the labels present in your configuration.
 Please refer to the field 'effective_labels' for all of the labels present on the resource.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
+			},
+			"license_codes": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Integer license codes indicating which licenses are attached to this image.`,
+				Elem: &schema.Schema{
+					Type: schema.TypeString,
+				},
 			},
 			"licenses": {
 				Type:        schema.TypeList,
@@ -607,6 +624,15 @@ this resource. You can provide either the rawKey or the rsaEncryptedKey.`,
 					},
 				},
 			},
+			"source_type": {
+				Type:         schema.TypeString,
+				Computed:     true,
+				Optional:     true,
+				ForceNew:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"RAW", ""}),
+				Description: `The type of the image used to create this disk. The default and only valid
+value is RAW. Possible values: ["RAW"]`,
+			},
 			"storage_locations": {
 				Type:     schema.TypeList,
 				Computed: true,
@@ -630,17 +656,113 @@ bytes).`,
 				Computed:    true,
 				Description: `Creation timestamp in RFC3339 text format.`,
 			},
+			"deprecated": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The deprecation status associated with this image.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"deleted": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `An optional RFC3339 timestamp on or after which the state of this
+resource is intended to change to DELETED. This is only
+informational and the status will not change unless the client
+explicitly changes it.`,
+						},
+						"deprecated": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `An optional RFC3339 timestamp on or after which the state of this
+resource is intended to change to DEPRECATED. This is only
+informational and the status will not change unless the client
+explicitly changes it.`,
+						},
+						"obsolete": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `An optional RFC3339 timestamp on or after which the state of this
+resource is intended to change to OBSOLETE. This is only
+informational and the status will not change unless the client
+explicitly changes it.`,
+						},
+						"replacement": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The URL of the suggested replacement for a deprecated resource.
+The suggested replacement resource must be the same kind of resource
+as the deprecated resource.`,
+						},
+						"state": {
+							Type:     schema.TypeString,
+							Computed: true,
+							Description: `The deprecation state of this resource. This can be ACTIVE,
+DEPRECATED, OBSOLETE, or DELETED. Operations which communicate the
+end of life date for an image, can use ACTIVE. Operations which
+create a new resource using a DEPRECATED resource will return
+successfully, but with a warning indicating the deprecated resource
+and recommending its replacement. Operations which use OBSOLETE or
+DELETED resources will be rejected and result in an error.`,
+						},
+					},
+				},
+			},
 			"effective_labels": {
 				Type:        schema.TypeMap,
 				Computed:    true,
 				Description: `All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
+			"enable_confidential_compute": {
+				Type:     schema.TypeBool,
+				Computed: true,
+				Description: `Whether this image is created from a confidential compute mode disk.
+This field is not set by user, but from source disk.`,
+			},
 			"label_fingerprint": {
 				Type:     schema.TypeString,
 				Computed: true,
 				Description: `The fingerprint used for optimistic locking of this resource. Used
 internally during updates.`,
+			},
+			"satisfies_pzi": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"satisfies_pzs": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: `Reserved for future use.`,
+			},
+			"source_disk_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the disk used to create this image. This value may be used
+to determine whether the image was taken from the current or a previous
+instance of a given disk name.`,
+			},
+			"source_image_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the image used to create this image. This value may be used
+to determine whether the image was taken from the current or a previous
+instance of a given image name.`,
+			},
+			"source_snapshot_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The ID value of the snapshot used to create this image. This value may be
+used to determine whether the snapshot was taken from the current or a
+previous instance of a given snapshot name.`,
+			},
+			"status": {
+				Type:     schema.TypeString,
+				Computed: true,
+				Description: `The status of the image. An image can be used to create other resources,
+such as instances, only after the image has been successfully created and
+the status is set to READY. Possible values are DELETING, FAILED, PENDING,
+or READY.`,
 			},
 			"terraform_labels": {
 				Type:     schema.TypeMap,
@@ -698,6 +820,12 @@ func resourceComputeImageCreate(d *schema.ResourceData, meta interface{}) error 
 	}
 
 	obj := make(map[string]interface{})
+	architectureProp, err := expandComputeImageArchitecture(d.Get("architecture"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("architecture"); !tpgresource.IsEmptyValue(reflect.ValueOf(architectureProp)) && (ok || !reflect.DeepEqual(v, architectureProp)) {
+		obj["architecture"] = architectureProp
+	}
 	descriptionProp, err := expandComputeImageDescription(d.Get("description"), d, config)
 	if err != nil {
 		return err
@@ -752,6 +880,12 @@ func resourceComputeImageCreate(d *schema.ResourceData, meta interface{}) error 
 	} else if v, ok := d.GetOkExists("licenses"); !tpgresource.IsEmptyValue(reflect.ValueOf(licensesProp)) && (ok || !reflect.DeepEqual(v, licensesProp)) {
 		obj["licenses"] = licensesProp
 	}
+	licenseCodesProp, err := expandComputeImageLicenseCodes(d.Get("license_codes"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("license_codes"); !tpgresource.IsEmptyValue(reflect.ValueOf(licenseCodesProp)) && (ok || !reflect.DeepEqual(v, licenseCodesProp)) {
+		obj["licenseCodes"] = licenseCodesProp
+	}
 	nameProp, err := expandComputeImageName(d.Get("name"), d, config)
 	if err != nil {
 		return err
@@ -793,6 +927,12 @@ func resourceComputeImageCreate(d *schema.ResourceData, meta interface{}) error 
 		return err
 	} else if v, ok := d.GetOkExists("source_snapshot"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceSnapshotProp)) && (ok || !reflect.DeepEqual(v, sourceSnapshotProp)) {
 		obj["sourceSnapshot"] = sourceSnapshotProp
+	}
+	sourceTypeProp, err := expandComputeImageSourceType(d.Get("source_type"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("source_type"); !tpgresource.IsEmptyValue(reflect.ValueOf(sourceTypeProp)) && (ok || !reflect.DeepEqual(v, sourceTypeProp)) {
+		obj["sourceType"] = sourceTypeProp
 	}
 	shieldedInstanceInitialStateProp, err := expandComputeImageShieldedInstanceInitialState(d.Get("shielded_instance_initial_state"), d, config)
 	if err != nil {
@@ -1067,9 +1207,102 @@ func resourceComputeImageUpdate(d *schema.ResourceData, meta interface{}) error 
 			return err
 		}
 	}
+	if d.HasChange("architecture") {
+		obj := make(map[string]interface{})
+
+		architectureProp, err := expandComputeImageArchitecture(d.Get("architecture"), d, config)
+		if err != nil {
+			return err
+		} else if v, ok := d.GetOkExists("architecture"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, architectureProp)) {
+			obj["architecture"] = architectureProp
+		}
+
+		url, err := tpgresource.ReplaceVars(d, config, transport_tpg.VersionedUrl(Product, config)+"projects/{{project}}/global/images/{{name}}")
+		if err != nil {
+			return err
+		}
+
+		headers := make(http.Header)
+
+		// err == nil indicates that the billing_project value was found
+		if bp, err := tpgresource.GetBillingProject(d, config); err == nil {
+			billingProject = bp
+		}
+
+		res, err := transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
+			Config:     config,
+			Method:     "PATCH",
+			Project:    billingProject,
+			RawURL:     url,
+			UserAgent:  userAgent,
+			Body:       obj,
+			Timeout:    d.Timeout(schema.TimeoutUpdate),
+			ApiVersion: ComputeImageApiVersion,
+			Headers:    headers,
+		})
+		if err != nil {
+			return fmt.Errorf("Error updating Image %q: %s", d.Id(), err)
+		} else {
+			log.Printf("[DEBUG] Finished updating Image %q: %#v", d.Id(), res)
+		}
+
+		err = ComputeOperationWaitTime(
+			config, res, project, "Updating Image", userAgent,
+			d.Timeout(schema.TimeoutUpdate))
+		if err != nil {
+			return err
+		}
+	}
 
 	d.Partial(false)
 
+	if d.HasChange("architecture") {
+		if targetArch, ok := d.Get("architecture").(string); ok && targetArch != "" {
+			// compute.images.patch returns operation status DONE before all read
+			// replicas reflect the updated architecture; poll until consecutive
+			// reads return the requested value so the following Read sees it.
+			url, err := tpgresource.ReplaceVars(d, config, transport_tpg.VersionedUrl(Product, config)+"projects/{{project}}/global/images/{{name}}")
+			if err != nil {
+				return err
+			}
+
+			// err == nil indicates that the billing_project value was found
+			if bp, err := tpgresource.GetBillingProject(d, config); err == nil {
+				billingProject = bp
+			}
+
+			pollRead := func() (map[string]interface{}, error) {
+				return transport_tpg.SendRequest(transport_tpg.SendRequestOptions{
+					Config:     config,
+					Method:     "GET",
+					Project:    billingProject,
+					RawURL:     url,
+					UserAgent:  userAgent,
+					Timeout:    d.Timeout(schema.TimeoutUpdate),
+					ApiVersion: ComputeImageApiVersion,
+				})
+			}
+
+			pollTimeout := d.Timeout(schema.TimeoutUpdate)
+			if pollTimeout <= 0 || pollTimeout > 2*time.Minute {
+				pollTimeout = 2 * time.Minute
+			}
+
+			err = transport_tpg.PollingWaitTime(pollRead, func(res map[string]interface{}, err error) transport_tpg.PollResult {
+				if err != nil {
+					return transport_tpg.ErrorPollResult(err)
+				}
+				got, _ := res["architecture"].(string)
+				if got == targetArch {
+					return transport_tpg.SuccessPollResult()
+				}
+				return transport_tpg.PendingStatusPollResult(fmt.Sprintf("architecture=%q, want %q", got, targetArch))
+			}, "Waiting for Image architecture update", pollTimeout, 2, config.SleepUnit)
+			if err != nil {
+				return err
+			}
+		}
+	}
 	return resourceComputeImageRead(d, meta)
 }
 
@@ -1156,6 +1389,10 @@ func resourceComputeImageImport(d *schema.ResourceData, meta interface{}) ([]*sc
 	return []*schema.ResourceData{d}, nil
 }
 
+func flattenComputeImageArchitecture(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenComputeImageArchiveSizeBytes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	// Handles the string fixed64 format
 	if strVal, ok := v.(string); ok {
@@ -1174,6 +1411,47 @@ func flattenComputeImageArchiveSizeBytes(v interface{}, d *schema.ResourceData, 
 }
 
 func flattenComputeImageCreationTimestamp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageDeprecated(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["deleted"] =
+		flattenComputeImageDeprecatedDeleted(original["deleted"], d, config)
+	transformed["deprecated"] =
+		flattenComputeImageDeprecatedDeprecated(original["deprecated"], d, config)
+	transformed["obsolete"] =
+		flattenComputeImageDeprecatedObsolete(original["obsolete"], d, config)
+	transformed["replacement"] =
+		flattenComputeImageDeprecatedReplacement(original["replacement"], d, config)
+	transformed["state"] =
+		flattenComputeImageDeprecatedState(original["state"], d, config)
+	return []interface{}{transformed}
+}
+func flattenComputeImageDeprecatedDeleted(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageDeprecatedDeprecated(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageDeprecatedObsolete(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageDeprecatedReplacement(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageDeprecatedState(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -1200,6 +1478,10 @@ func flattenComputeImageDiskSizeGb(v interface{}, d *schema.ResourceData, config
 	}
 
 	return v // let terraform core handle it otherwise
+}
+
+func flattenComputeImageEnableConfidentialCompute(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeImageFamily(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -1294,7 +1576,19 @@ func flattenComputeImageLicenses(v interface{}, d *schema.ResourceData, config *
 	return tpgresource.ConvertAndMapStringArr(v.([]interface{}), tpgresource.ConvertSelfLinkToV1)
 }
 
+func flattenComputeImageLicenseCodes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenComputeImageName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageSatisfiesPzi(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageSatisfiesPzs(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -1305,6 +1599,10 @@ func flattenComputeImageSourceDisk(v interface{}, d *schema.ResourceData, config
 	return tpgresource.ConvertSelfLinkToV1(v.(string))
 }
 
+func flattenComputeImageSourceDiskId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenComputeImageSourceImage(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return v
@@ -1312,11 +1610,27 @@ func flattenComputeImageSourceImage(v interface{}, d *schema.ResourceData, confi
 	return tpgresource.ConvertSelfLinkToV1(v.(string))
 }
 
+func flattenComputeImageSourceImageId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenComputeImageSourceSnapshot(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
 		return v
 	}
 	return tpgresource.ConvertSelfLinkToV1(v.(string))
+}
+
+func flattenComputeImageSourceSnapshotId(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageSourceType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeImageStatus(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 
 func flattenComputeImageShieldedInstanceInitialState(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -1462,6 +1776,10 @@ func flattenComputeImageTerraformLabels(v interface{}, d *schema.ResourceData, c
 
 func flattenComputeImageEffectiveLabels(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
+}
+
+func expandComputeImageArchitecture(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeImageDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -1620,6 +1938,10 @@ func expandComputeImageLicenses(v interface{}, d tpgresource.TerraformResourceDa
 		req = append(req, f.RelativeLink())
 	}
 	return req, nil
+}
+
+func expandComputeImageLicenseCodes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeImageName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -1814,6 +2136,10 @@ func expandComputeImageSourceSnapshot(v interface{}, d tpgresource.TerraformReso
 		return nil, fmt.Errorf("Invalid value for source_snapshot: %s", err)
 	}
 	return f.RelativeLink(), nil
+}
+
+func expandComputeImageSourceType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandComputeImageShieldedInstanceInitialState(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
@@ -2089,10 +2415,16 @@ func expandComputeImageEffectiveLabels(v interface{}, d tpgresource.TerraformRes
 func ResourceComputeImageFlatten(d *schema.ResourceData, meta interface{}, res map[string]interface{}, config *transport_tpg.Config, project string, userAgent string, billingProject string, url string, headers http.Header) error {
 	var err error
 
+	if err = d.Set("architecture", flattenComputeImageArchitecture(res["architecture"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
 	if err = d.Set("archive_size_bytes", flattenComputeImageArchiveSizeBytes(res["archiveSizeBytes"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
 	if err = d.Set("creation_timestamp", flattenComputeImageCreationTimestamp(res["creationTimestamp"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("deprecated", flattenComputeImageDeprecated(res["deprecated"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
 	if err = d.Set("description", flattenComputeImageDescription(res["description"], d, config)); err != nil {
@@ -2102,6 +2434,9 @@ func ResourceComputeImageFlatten(d *schema.ResourceData, meta interface{}, res m
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
 	if err = d.Set("disk_size_gb", flattenComputeImageDiskSizeGb(res["diskSizeGb"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("enable_confidential_compute", flattenComputeImageEnableConfidentialCompute(res["enableConfidentialCompute"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
 	if err = d.Set("family", flattenComputeImageFamily(res["family"], d, config)); err != nil {
@@ -2122,16 +2457,40 @@ func ResourceComputeImageFlatten(d *schema.ResourceData, meta interface{}, res m
 	if err = d.Set("licenses", flattenComputeImageLicenses(res["licenses"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
+	if err = d.Set("license_codes", flattenComputeImageLicenseCodes(res["licenseCodes"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
 	if err = d.Set("name", flattenComputeImageName(res["name"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("satisfies_pzi", flattenComputeImageSatisfiesPzi(res["satisfiesPzi"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("satisfies_pzs", flattenComputeImageSatisfiesPzs(res["satisfiesPzs"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
 	if err = d.Set("source_disk", flattenComputeImageSourceDisk(res["sourceDisk"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
+	if err = d.Set("source_disk_id", flattenComputeImageSourceDiskId(res["sourceDiskId"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
 	if err = d.Set("source_image", flattenComputeImageSourceImage(res["sourceImage"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
+	if err = d.Set("source_image_id", flattenComputeImageSourceImageId(res["sourceImageId"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
 	if err = d.Set("source_snapshot", flattenComputeImageSourceSnapshot(res["sourceSnapshot"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("source_snapshot_id", flattenComputeImageSourceSnapshotId(res["sourceSnapshotId"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("source_type", flattenComputeImageSourceType(res["sourceType"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Image: %s", err)
+	}
+	if err = d.Set("status", flattenComputeImageStatus(res["status"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Image: %s", err)
 	}
 	if err = d.Set("shielded_instance_initial_state", flattenComputeImageShieldedInstanceInitialState(res["shieldedInstanceInitialState"], d, config)); err != nil {

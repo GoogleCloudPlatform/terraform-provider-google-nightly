@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/hashicorp/terraform-provider-google-nightly/google-nightly/acctest"
@@ -1004,6 +1005,123 @@ resource "google_compute_health_check" "tcp-health-check-with-source-regions" {
   }
 
   source_regions = ["us-west1", "us-central1", "us-east5"]
+}
+`, context)
+}
+
+func TestAccComputeHealthCheck_healthCheckTypeTransitionExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"check_block":       "https_health_check",
+		"health_check_name": "tf-test-" + randomSuffix,
+		"port":              443,
+		"random_suffix":     randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"check_block":       "http_health_check",
+		"health_check_name": "tf-test-" + randomSuffix,
+		"port":              80,
+		"random_suffix":     randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"check_block":       "ssl_health_check",
+		"health_check_name": "tf-test-" + randomSuffix,
+		"port":              443,
+		"random_suffix":     randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
+		"check_block":       "tcp_health_check",
+		"health_check_name": "tf-test-" + randomSuffix,
+		"port":              443,
+		"random_suffix":     randomSuffix,
+	}
+
+	context_4 := map[string]interface{}{
+		"check_block":       "http2_health_check",
+		"health_check_name": "tf-test-" + randomSuffix,
+		"port":              443,
+		"random_suffix":     randomSuffix,
+	}
+
+	context_5 := map[string]interface{}{
+		"check_block":       "https_health_check",
+		"health_check_name": "tf-test-" + randomSuffix,
+		"port":              443,
+		"random_suffix":     randomSuffix,
+	}
+
+	acctest.AssertRequestApiVersion(t, "projects/{{project}}/global/healthChecks", compute.ComputeHealthCheckApiVersion)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckComputeHealthCheckDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccComputeHealthCheck_healthCheckTypeTransitionExample(context),
+			},
+			{
+				Config: testAccComputeHealthCheck_healthCheckTypeTransitionExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_health_check.foobar", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccComputeHealthCheck_healthCheckTypeTransitionExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_health_check.foobar", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccComputeHealthCheck_healthCheckTypeTransitionExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_health_check.foobar", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccComputeHealthCheck_healthCheckTypeTransitionExample(context_4),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_health_check.foobar", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccComputeHealthCheck_healthCheckTypeTransitionExample(context_5),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_compute_health_check.foobar", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+		},
+	})
+}
+
+func testAccComputeHealthCheck_healthCheckTypeTransitionExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_compute_health_check" "foobar" {
+  check_interval_sec  = 3
+  description         = "Resource created for Terraform acceptance testing"
+  healthy_threshold   = 3
+  name                = "%{health_check_name}"
+  timeout_sec         = 2
+  unhealthy_threshold = 3
+  %{check_block} {
+    port = %{port}
+  }
 }
 `, context)
 }

@@ -1299,10 +1299,13 @@ Engine deployment.`,
 										// Default schema.HashSchema is used.
 									},
 									"keep_alive_probe": {
-										Type:        schema.TypeList,
-										Optional:    true,
-										Description: `Optional. Specifies the configuration for keep-alive probe.`,
-										MaxItems:    1,
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Specifies the configuration for keep-alive probe.
+Contains configuration on a specified endpoint that a deployment host should use to keep the container alive based on the probe settings.
+Pass an empty block ('keep_alive_probe {}') to use the default keep-alive probe ('max_seconds = 3600'), which is supported for managed 'AdkApp' ('spec.agent_framework = "google-adk"') deployments and 'spec.source_code_spec.image_spec' deployments running 'AdkApp' (other managed frameworks do not support the default probe).
+Custom 'http_get' and 'max_seconds' settings are only supported when deploying via 'spec.container_spec' or 'spec.source_code_spec.image_spec'.`,
+										MaxItems: 1,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
 												"http_get": {
@@ -1315,12 +1318,12 @@ Engine deployment.`,
 															"path": {
 																Type:        schema.TypeString,
 																Required:    true,
-																Description: `Required. Specifies the path of the HTTP GET request (e.g., '"/is_busy"').`,
+																Description: `Specifies the path of the HTTP GET request (e.g., '"/is_busy"').`,
 															},
 															"port": {
 																Type:        schema.TypeInt,
 																Optional:    true,
-																Description: `Optional. Specifies the port number on the container to which the request is sent.`,
+																Description: `Specifies the port number on the container to which the request is sent.`,
 															},
 														},
 													},
@@ -1328,7 +1331,7 @@ Engine deployment.`,
 												"max_seconds": {
 													Type:        schema.TypeInt,
 													Optional:    true,
-													Description: `Optional. Specifies the maximum duration (in seconds) to keep the instance alive via this probe. Can be a maximum of 3600 seconds (1 hour).`,
+													Description: `Specifies the maximum duration (in seconds) to keep the instance alive via this probe after the last request completes. Can be between 900 and 3600 seconds (15 minutes to 1 hour). Defaults to 900 seconds when 'http_get' is specified, or 3600 seconds when an empty 'keep_alive_probe' is used.`,
 												},
 											},
 										},
@@ -2777,9 +2780,6 @@ func flattenVertexAIReasoningEngineSpecDeploymentSpecKeepAliveProbe(v interface{
 		return nil
 	}
 	original := v.(map[string]interface{})
-	if len(original) == 0 {
-		return nil
-	}
 	transformed := make(map[string]interface{})
 	transformed["http_get"] =
 		flattenVertexAIReasoningEngineSpecDeploymentSpecKeepAliveProbeHttpGet(original["httpGet"], d, config)
@@ -4433,7 +4433,7 @@ func expandVertexAIReasoningEngineSpecDeploymentSpec(v interface{}, d tpgresourc
 	transformedKeepAliveProbe, err := expandVertexAIReasoningEngineSpecDeploymentSpecKeepAliveProbe(original["keep_alive_probe"], d, config)
 	if err != nil {
 		return nil, err
-	} else if val := reflect.ValueOf(transformedKeepAliveProbe); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+	} else {
 		transformed["keepAliveProbe"] = transformedKeepAliveProbe
 	}
 
@@ -4759,8 +4759,13 @@ func expandVertexAIReasoningEngineSpecDeploymentSpecKeepAliveProbe(v interface{}
 		return nil, nil
 	}
 	l := v.([]interface{})
-	if len(l) == 0 || l[0] == nil {
+	if len(l) == 0 {
 		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
 	}
 	raw := l[0]
 	original := raw.(map[string]interface{})

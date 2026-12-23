@@ -41,17 +41,20 @@ To get more information about RegionalMulticastDomainActivation, see:
 
 ```hcl
 resource "google_compute_network" "default" {
+  provider                = google-nightly
   name                    = "test-network-rmda"
   auto_create_subnetworks = false
 }
 
 resource "google_network_services_multicast_domain" "default" {
+  provider            = google-nightly
   multicast_domain_id = "test-domain-rmda"
   location            = "global"
   admin_network       = google_compute_network.default.id
 }
 
 resource "google_network_services_regional_multicast_domain_activation" rmda_test {
+  provider                                = google-nightly
   regional_multicast_domain_activation_id = "test-domain-activation-rmda"
   location                                = "us-central1"
   multicast_domain                        = google_network_services_multicast_domain.default.id

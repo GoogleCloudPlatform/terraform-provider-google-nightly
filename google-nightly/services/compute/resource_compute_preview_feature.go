@@ -174,6 +174,74 @@ func ResourceComputePreviewFeature() *schema.Resource {
 					},
 				},
 			},
+			"creation_timestamp": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Creation timestamp in RFC3339 text format.`,
+			},
+			"description": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: `Description of the preview feature.`,
+			},
+			"status": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: `The status of the preview feature.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"description": {
+							Type:        schema.TypeString,
+							Computed:    true,
+							Description: `The description of the feature.`,
+						},
+						"help_link": {
+							Type:        schema.TypeString,
+							Computed:    true,
+							Description: `Link to the public documentation for the feature.`,
+						},
+						"release_status": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: `The release status of the feature.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"stage": {
+										Type:     schema.TypeString,
+										Computed: true,
+										Description: `The stage of the feature. Possible values include 'STAGE_UNSPECIFIED', 'PREVIEW', 'DEPRECATED', and 'GA'.
+See the [Compute Engine Preview Features API documentation](https://cloud.google.com/compute/docs/reference/rest/v1/previewFeatures) for details.`,
+									},
+									"update_date": {
+										Type:        schema.TypeList,
+										Computed:    true,
+										Description: `The last date when a feature transitioned between release statuses.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"day": {
+													Type:        schema.TypeInt,
+													Computed:    true,
+													Description: `Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day is not significant.`,
+												},
+												"month": {
+													Type:        schema.TypeInt,
+													Computed:    true,
+													Description: `Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.`,
+												},
+												"year": {
+													Type:        schema.TypeInt,
+													Computed:    true,
+													Description: `Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			"project": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -488,6 +556,126 @@ func flattenComputePreviewFeatureActivationStatus(v interface{}, d *schema.Resou
 	return v
 }
 
+func flattenComputePreviewFeatureCreationTimestamp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputePreviewFeatureDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputePreviewFeatureStatus(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["description"] =
+		flattenComputePreviewFeatureStatusDescription(original["description"], d, config)
+	transformed["help_link"] =
+		flattenComputePreviewFeatureStatusHelpLink(original["helpLink"], d, config)
+	transformed["release_status"] =
+		flattenComputePreviewFeatureStatusReleaseStatus(original["releaseStatus"], d, config)
+	return []interface{}{transformed}
+}
+func flattenComputePreviewFeatureStatusDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputePreviewFeatureStatusHelpLink(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputePreviewFeatureStatusReleaseStatus(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["stage"] =
+		flattenComputePreviewFeatureStatusReleaseStatusStage(original["stage"], d, config)
+	transformed["update_date"] =
+		flattenComputePreviewFeatureStatusReleaseStatusUpdateDate(original["updateDate"], d, config)
+	return []interface{}{transformed}
+}
+func flattenComputePreviewFeatureStatusReleaseStatusStage(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputePreviewFeatureStatusReleaseStatusUpdateDate(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["day"] =
+		flattenComputePreviewFeatureStatusReleaseStatusUpdateDateDay(original["day"], d, config)
+	transformed["month"] =
+		flattenComputePreviewFeatureStatusReleaseStatusUpdateDateMonth(original["month"], d, config)
+	transformed["year"] =
+		flattenComputePreviewFeatureStatusReleaseStatusUpdateDateYear(original["year"], d, config)
+	return []interface{}{transformed}
+}
+func flattenComputePreviewFeatureStatusReleaseStatusUpdateDateDay(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenComputePreviewFeatureStatusReleaseStatusUpdateDateMonth(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
+func flattenComputePreviewFeatureStatusReleaseStatusUpdateDateYear(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	// Handles the string fixed64 format
+	if strVal, ok := v.(string); ok {
+		if intVal, err := tpgresource.StringToFixed64(strVal); err == nil {
+			return intVal
+		}
+	}
+
+	// number values are represented as float64
+	if floatVal, ok := v.(float64); ok {
+		intVal := int(floatVal)
+		return intVal
+	}
+
+	return v // let terraform core handle it otherwise
+}
+
 func expandComputePreviewFeatureActivationStatus(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -544,6 +732,15 @@ func ResourceComputePreviewFeatureFlatten(d *schema.ResourceData, meta interface
 	var err error
 
 	if err = d.Set("activation_status", flattenComputePreviewFeatureActivationStatus(res["activationStatus"], d, config)); err != nil {
+		return fmt.Errorf("Error reading PreviewFeature: %s", err)
+	}
+	if err = d.Set("creation_timestamp", flattenComputePreviewFeatureCreationTimestamp(res["creationTimestamp"], d, config)); err != nil {
+		return fmt.Errorf("Error reading PreviewFeature: %s", err)
+	}
+	if err = d.Set("description", flattenComputePreviewFeatureDescription(res["description"], d, config)); err != nil {
+		return fmt.Errorf("Error reading PreviewFeature: %s", err)
+	}
+	if err = d.Set("status", flattenComputePreviewFeatureStatus(res["status"], d, config)); err != nil {
 		return fmt.Errorf("Error reading PreviewFeature: %s", err)
 	}
 

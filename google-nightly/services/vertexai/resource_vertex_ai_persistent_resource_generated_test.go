@@ -332,6 +332,289 @@ data "google_project" "project" {}
 `, context)
 }
 
+func TestAccVertexAIPersistentResource_vertexAiPersistentResourceRayExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"persistent_resource_id": "tf-test-example-persistent-resource" + randomSuffix,
+		"service_account_id":     "tf-test-ray-sa" + randomSuffix,
+		"random_suffix":          randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckVertexAIPersistentResourceDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVertexAIPersistentResource_vertexAiPersistentResourceRayExample(context),
+			},
+			{
+				ResourceName:            "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"labels", "location", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccVertexAIPersistentResource_vertexAiPersistentResourceRayExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_service_account" "ray_sa" {
+  account_id   = "%{service_account_id}"
+  display_name = "Ray PersistentResource Service Account"
+}
+
+resource "google_vertex_ai_persistent_resource" "persistent_resource" {
+  name         = "%{persistent_resource_id}"
+  location     = "us-central1"
+  display_name = "Ray persistent resource"
+
+  resource_pools {
+    id = "ray-head-pool"
+
+    machine_spec {
+      machine_type = "n1-standard-8"
+    }
+
+    replica_count = "1"
+  }
+
+  resource_runtime_spec {
+    service_account_spec {
+      enable_custom_service_account = true
+      service_account               = google_service_account.ray_sa.email
+    }
+
+    ray_spec {
+      resource_pool_images = {
+        "ray-head-pool" = "us-docker.pkg.dev/vertex-ai/training/ray-cpu.2-33.py310:latest"
+      }
+      head_node_resource_pool_id = "ray-head-pool"
+
+      ray_metric_spec {
+        disabled = true
+      }
+
+      ray_logs_spec {
+        disabled = true
+      }
+    }
+  }
+}
+`, context)
+}
+
+func TestAccVertexAIPersistentResource_vertexAiPersistentResourceRayAutoscalingExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"persistent_resource_id": "tf-test-example-persistent-resource" + randomSuffix,
+		"random_suffix":          randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckVertexAIPersistentResourceDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVertexAIPersistentResource_vertexAiPersistentResourceRayAutoscalingExample(context),
+			},
+			{
+				ResourceName:            "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"labels", "location", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccVertexAIPersistentResource_vertexAiPersistentResourceRayAutoscalingExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_vertex_ai_persistent_resource" "persistent_resource" {
+  name         = "%{persistent_resource_id}"
+  location     = "us-central1"
+  display_name = "Ray autoscaling persistent resource"
+
+  resource_pools {
+    id = "ray-pool"
+
+    machine_spec {
+      machine_type = "n1-standard-8"
+    }
+
+    autoscaling_spec {
+      min_replica_count = "0"
+      max_replica_count = "2"
+    }
+  }
+
+  resource_runtime_spec {
+    ray_spec {
+      image_uri = "us-docker.pkg.dev/vertex-ai/training/ray-cpu.2-33.py310:latest"
+
+      ray_cluster_autoscaling_spec {
+        upscaling_speed = 2
+      }
+
+      ray_metric_spec {
+        enable_usage_stats_collection = true
+      }
+
+      ray_logs_spec {
+        disabled = false
+      }
+    }
+  }
+}
+`, context)
+}
+
+func TestAccVertexAIPersistentResource_vertexAiPersistentResourceRayAutoscalingIdleTimeoutExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"persistent_resource_id": "tf-test-example-persistent-resource" + randomSuffix,
+		"random_suffix":          randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckVertexAIPersistentResourceDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVertexAIPersistentResource_vertexAiPersistentResourceRayAutoscalingIdleTimeoutExample(context),
+			},
+			{
+				ResourceName:            "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"labels", "location", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccVertexAIPersistentResource_vertexAiPersistentResourceRayAutoscalingIdleTimeoutExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_vertex_ai_persistent_resource" "persistent_resource" {
+  name         = "%{persistent_resource_id}"
+  location     = "us-central1"
+  display_name = "Ray autoscaling idle timeout persistent resource"
+
+  resource_pools {
+    id = "ray-pool"
+
+    machine_spec {
+      machine_type = "n1-standard-8"
+    }
+
+    autoscaling_spec {
+      min_replica_count = "0"
+      max_replica_count = "2"
+    }
+  }
+
+  resource_runtime_spec {
+    ray_spec {
+      image_uri = "us-docker.pkg.dev/vertex-ai/training/ray-cpu.2-33.py310:latest"
+
+      ray_cluster_autoscaling_spec {
+        upscaling_speed      = 1
+        idle_timeout_minutes = 10
+      }
+
+      ray_metric_spec {
+        disabled                      = false
+        enable_usage_stats_collection = false
+      }
+    }
+  }
+}
+`, context)
+}
+
+func TestAccVertexAIPersistentResource_vertexAiPersistentResourceTpuExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"persistent_resource_id": "tf-test-example-persistent-resource" + randomSuffix,
+		"random_suffix":          randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckVertexAIPersistentResourceDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVertexAIPersistentResource_vertexAiPersistentResourceTpuExample(context),
+			},
+			{
+				ResourceName:            "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"labels", "location", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_vertex_ai_persistent_resource.persistent_resource",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccVertexAIPersistentResource_vertexAiPersistentResourceTpuExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_vertex_ai_persistent_resource" "persistent_resource" {
+  name         = "%{persistent_resource_id}"
+  location     = "us-central1"
+  display_name = "TPU persistent resource"
+
+  resource_pools {
+    machine_spec {
+      machine_type = "ct5lp-hightpu-1t"
+      tpu_topology = "1x1"
+    }
+
+    replica_count = "1"
+  }
+}
+`, context)
+}
+
 func testAccCheckVertexAIPersistentResourceDestroyProducer(t *testing.T) func(s *terraform.State) error {
 	return func(s *terraform.State) error {
 		for name, rs := range s.RootModule().Resources {

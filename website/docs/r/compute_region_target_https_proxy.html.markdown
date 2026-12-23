@@ -52,8 +52,8 @@ resource "google_compute_region_target_https_proxy" "default" {
 resource "google_compute_region_ssl_certificate" "default" {
   region      = "us-central1"
   name        = "my-certificate"
-  private_key = file("path/to/private.key")
-  certificate = file("path/to/certificate.crt")
+  private_key = file("/path/to/private.key")
+  certificate = file("/path/to/certificate.crt")
 }
 
 resource "google_compute_region_url_map" "default" {
@@ -118,8 +118,8 @@ resource "google_compute_region_target_https_proxy" "default" {
 resource "google_compute_region_ssl_certificate" "default" {
   region      = "us-central1"
   name        = "my-certificate"
-  private_key = file("path/to/private.key")
-  certificate = file("path/to/certificate.crt")
+  private_key = file("/path/to/private.key")
+  certificate = file("/path/to/certificate.crt")
 }
 
 resource "google_compute_region_url_map" "default" {
@@ -196,10 +196,10 @@ resource "google_certificate_manager_trust_config" "default" {
 
   trust_stores {
     trust_anchors {
-      pem_certificate = file("test-fixtures/ca_cert.pem")
+      pem_certificate = file("/path/to/cert.pem")
     }
     intermediate_cas {
-      pem_certificate = file("test-fixtures/ca_cert.pem")
+      pem_certificate = file("/path/to/cert.pem")
     }
   }
 
@@ -224,8 +224,8 @@ resource "google_compute_region_ssl_certificate" "default" {
   provider    = google-beta
   region      = "us-central1"
   name        = "my-certificate"
-  private_key = file("path/to/private.key")
-  certificate = file("path/to/certificate.crt")
+  private_key = file("/path/to/private.key")
+  certificate = file("/path/to/certificate.crt")
 }
 
 resource "google_compute_region_url_map" "default" {
@@ -297,8 +297,8 @@ resource "google_certificate_manager_certificate" "default" {
   name              = "my-certificate"
   location          = "us-central1"
   self_managed {
-    pem_certificate = file("test-fixtures/cert.pem")
-    pem_private_key = file("test-fixtures/private-key.pem")                                                                                                                
+    pem_certificate = file("/path/to/cert.pem")
+    pem_private_key = file("/path/to/private-key.pem")                                                                                                                
   }
 }
 
@@ -337,8 +337,8 @@ resource "google_compute_region_target_https_proxy" "default" {
 resource "google_compute_region_ssl_certificate" "default" {
   region      = "us-central1"
   name        = "my-certificate"
-  private_key = file("path/to/private.key")
-  certificate = file("path/to/certificate.crt")
+  private_key = file("/path/to/private.key")
+  certificate = file("/path/to/certificate.crt")
 }
 
 resource "google_compute_region_url_map" "default" {

@@ -514,6 +514,159 @@ each component is either a field name or FHIR type name, for example: Patient, H
 														},
 													},
 												},
+												"text": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `Configures de-identification of text wherever it is found in the source store.`,
+													MaxItems:    1,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"transformations": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																Description: `The transformations to apply to the detected data.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"character_mask_config": {
+																			Type:     schema.TypeList,
+																			Optional: true,
+																			Description: `Config for character mask. Mask a string by replacing its characters with a
+fixed character.
+Only one of 'redact_config', 'character_mask_config', 'date_shift_config',
+'crypto_hash_config', or 'replace_with_info_type_config' may be specified.`,
+																			MaxItems: 1,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{
+																					"masking_character": {
+																						Type:        schema.TypeString,
+																						Optional:    true,
+																						Description: `Character to mask the sensitive values. If not supplied, defaults to "*".`,
+																					},
+																				},
+																			},
+																		},
+																		"crypto_hash_config": {
+																			Type:     schema.TypeList,
+																			Optional: true,
+																			Description: `Config for crypto hash. Pseudonymization method that generates surrogates via
+cryptographic hashing using SHA-256. Outputs a base64-encoded representation of
+the hashed output.
+Only one of 'redact_config', 'character_mask_config', 'date_shift_config',
+'crypto_hash_config', or 'replace_with_info_type_config' may be specified.`,
+																			MaxItems: 1,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{
+																					"kms_wrapped": {
+																						Type:     schema.TypeList,
+																						Optional: true,
+																						Description: `KMS wrapped key. Include to use an existing data crypto key wrapped by KMS.
+The wrapped key must be a 128-, 192-, or 256-bit key. The key must grant the
+Cloud IAM permission 'cloudkms.cryptoKeyVersions.useToDecrypt' to the
+project's Cloud Healthcare Service Agent service account. If not set, a
+default key is generated for each de-identify operation.`,
+																						MaxItems: 1,
+																						Elem: &schema.Resource{
+																							Schema: map[string]*schema.Schema{
+																								"crypto_key": {
+																									Type:     schema.TypeString,
+																									Required: true,
+																									Description: `The resource name of the KMS CryptoKey to use for unwrapping. For example,
+'projects/{project_id}/locations/{location_id}/keyRings/{keyring}/cryptoKeys/{key}'.`,
+																								},
+																								"wrapped_key": {
+																									Type:     schema.TypeString,
+																									Required: true,
+																									Description: `The wrapped data crypto key.
+
+A base64-encoded string.`,
+																								},
+																							},
+																						},
+																					},
+																				},
+																			},
+																		},
+																		"date_shift_config": {
+																			Type:     schema.TypeList,
+																			Optional: true,
+																			Description: `Config for date shift. Shift a date forward or backward in time by a random
+amount which is consistent for a given patient and crypto key combination.
+Only one of 'redact_config', 'character_mask_config', 'date_shift_config',
+'crypto_hash_config', or 'replace_with_info_type_config' may be specified.`,
+																			MaxItems: 1,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{
+																					"kms_wrapped": {
+																						Type:     schema.TypeList,
+																						Optional: true,
+																						Description: `KMS wrapped key. Include to use an existing data crypto key wrapped by KMS.
+The wrapped key must be a 128-, 192-, or 256-bit key. The key must grant the
+Cloud IAM permission 'cloudkms.cryptoKeyVersions.useToDecrypt' to the
+project's Cloud Healthcare Service Agent service account. If not set, a
+default key is generated for each de-identify operation.`,
+																						MaxItems: 1,
+																						Elem: &schema.Resource{
+																							Schema: map[string]*schema.Schema{
+																								"crypto_key": {
+																									Type:     schema.TypeString,
+																									Required: true,
+																									Description: `The resource name of the KMS CryptoKey to use for unwrapping. For example,
+'projects/{project_id}/locations/{location_id}/keyRings/{keyring}/cryptoKeys/{key}'.`,
+																								},
+																								"wrapped_key": {
+																									Type:     schema.TypeString,
+																									Required: true,
+																									Description: `The wrapped data crypto key.
+
+A base64-encoded string.`,
+																								},
+																							},
+																						},
+																					},
+																				},
+																			},
+																		},
+																		"info_types": {
+																			Type:     schema.TypeList,
+																			Optional: true,
+																			Description: `InfoTypes to apply this transformation to. If this is not specified, the
+transformation applies to any info_type.`,
+																			Elem: &schema.Schema{
+																				Type: schema.TypeString,
+																			},
+																		},
+																		"redact_config": {
+																			Type:     schema.TypeList,
+																			Optional: true,
+																			Description: `Config for text redaction. Default behaviour is erase. For example,
+"My name is Jane." becomes "My name is .".
+Only one of 'redact_config', 'character_mask_config', 'date_shift_config',
+'crypto_hash_config', or 'replace_with_info_type_config' may be specified.`,
+																			MaxItems: 1,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{},
+																			},
+																		},
+																		"replace_with_info_type_config": {
+																			Type:     schema.TypeList,
+																			Optional: true,
+																			Description: `Config for replace with InfoType. When using the 'INSPECT_AND_TRANSFORM'
+action, each match is replaced with the name of the info_type. For example,
+"My name is Jane" becomes "My name is [PERSON_NAME].". The 'TRANSFORM' action
+is equivalent to redacting.
+Only one of 'redact_config', 'character_mask_config', 'date_shift_config',
+'crypto_hash_config', or 'replace_with_info_type_config' may be specified.`,
+																			MaxItems: 1,
+																			Elem: &schema.Resource{
+																				Schema: map[string]*schema.Schema{},
+																			},
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
 											},
 										},
 									},
@@ -1439,6 +1592,8 @@ func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfig(v
 	transformed := make(map[string]interface{})
 	transformed["fhir"] =
 		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhir(original["fhir"], d, config)
+	transformed["text"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigText(original["text"], d, config)
 	return []interface{}{transformed}
 }
 func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhir(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -1483,6 +1638,140 @@ func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFh
 
 func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListAction(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigText(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["transformations"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformations(original["transformations"], d, config)
+	return []interface{}{transformed}
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformations(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"info_types":                    flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsInfoTypes(original["infoTypes"], d, config),
+			"redact_config":                 flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsRedactConfig(original["redactConfig"], d, config),
+			"character_mask_config":         flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfig(original["characterMaskConfig"], d, config),
+			"date_shift_config":             flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfig(original["dateShiftConfig"], d, config),
+			"crypto_hash_config":            flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfig(original["cryptoHashConfig"], d, config),
+			"replace_with_info_type_config": flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsReplaceWithInfoTypeConfig(original["replaceWithInfoTypeConfig"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsInfoTypes(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsRedactConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	return []interface{}{transformed}
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["masking_character"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfigMaskingCharacter(original["maskingCharacter"], d, config)
+	return []interface{}{transformed}
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfigMaskingCharacter(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["kms_wrapped"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrapped(original["kmsWrapped"], d, config)
+	return []interface{}{transformed}
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrapped(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["wrapped_key"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedWrappedKey(original["wrappedKey"], d, config)
+	transformed["crypto_key"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedCryptoKey(original["cryptoKey"], d, config)
+	return []interface{}{transformed}
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedWrappedKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedCryptoKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	transformed := make(map[string]interface{})
+	transformed["kms_wrapped"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrapped(original["kmsWrapped"], d, config)
+	return []interface{}{transformed}
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrapped(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["wrapped_key"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedWrappedKey(original["wrappedKey"], d, config)
+	transformed["crypto_key"] =
+		flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedCryptoKey(original["cryptoKey"], d, config)
+	return []interface{}{transformed}
+}
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedWrappedKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedCryptoKey(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsReplaceWithInfoTypeConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	return []interface{}{transformed}
 }
 
 func flattenHealthcareFhirStoreDefaultSearchHandlingStrict(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -1992,6 +2281,13 @@ func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfig(v 
 		transformed["fhir"] = transformedFhir
 	}
 
+	transformedText, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigText(original["text"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["text"] = transformedText
+	}
+
 	return transformed, nil
 }
 
@@ -2071,6 +2367,292 @@ func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhi
 
 func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigFhirFieldMetadataListAction(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigText(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTransformations, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformations(original["transformations"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTransformations); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["transformations"] = transformedTransformations
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformations(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedInfoTypes, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsInfoTypes(original["info_types"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedInfoTypes); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["infoTypes"] = transformedInfoTypes
+		}
+
+		transformedRedactConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsRedactConfig(original["redact_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["redactConfig"] = transformedRedactConfig
+		}
+
+		transformedCharacterMaskConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfig(original["character_mask_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["characterMaskConfig"] = transformedCharacterMaskConfig
+		}
+
+		transformedDateShiftConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfig(original["date_shift_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["dateShiftConfig"] = transformedDateShiftConfig
+		}
+
+		transformedCryptoHashConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfig(original["crypto_hash_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["cryptoHashConfig"] = transformedCryptoHashConfig
+		}
+
+		transformedReplaceWithInfoTypeConfig, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsReplaceWithInfoTypeConfig(original["replace_with_info_type_config"], d, config)
+		if err != nil {
+			return nil, err
+		} else {
+			transformed["replaceWithInfoTypeConfig"] = transformedReplaceWithInfoTypeConfig
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsInfoTypes(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsRedactConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedMaskingCharacter, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfigMaskingCharacter(original["masking_character"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedMaskingCharacter); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["maskingCharacter"] = transformedMaskingCharacter
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCharacterMaskConfigMaskingCharacter(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsWrapped, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrapped(original["kms_wrapped"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsWrapped); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsWrapped"] = transformedKmsWrapped
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrapped(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedWrappedKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedWrappedKey(original["wrapped_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWrappedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["wrappedKey"] = transformedWrappedKey
+	}
+
+	transformedCryptoKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedCryptoKey(original["crypto_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCryptoKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cryptoKey"] = transformedCryptoKey
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedWrappedKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsDateShiftConfigKmsWrappedCryptoKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedKmsWrapped, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrapped(original["kms_wrapped"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedKmsWrapped); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["kmsWrapped"] = transformedKmsWrapped
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrapped(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedWrappedKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedWrappedKey(original["wrapped_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedWrappedKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["wrappedKey"] = transformedWrappedKey
+	}
+
+	transformedCryptoKey, err := expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedCryptoKey(original["crypto_key"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCryptoKey); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["cryptoKey"] = transformedCryptoKey
+	}
+
+	return transformed, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedWrappedKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsCryptoHashConfigKmsWrappedCryptoKey(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandHealthcareFhirStoreStreamConfigsDeidentifiedStoreDestinationConfigTextTransformationsReplaceWithInfoTypeConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 {
+		return nil, nil
+	}
+
+	if l[0] == nil {
+		transformed := make(map[string]interface{})
+		return transformed, nil
+	}
+	transformed := make(map[string]interface{})
+
+	return transformed, nil
 }
 
 func expandHealthcareFhirStoreDefaultSearchHandlingStrict(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

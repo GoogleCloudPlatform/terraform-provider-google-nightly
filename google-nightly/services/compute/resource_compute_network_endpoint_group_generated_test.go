@@ -80,7 +80,7 @@ func TestAccComputeNetworkEndpointGroup_networkEndpointGroupExample(t *testing.T
 				ResourceName:            "google_compute_network_endpoint_group.neg",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"network", "subnetwork", "zone"},
+				ImportStateVerifyIgnore: []string{"annotations", "network", "subnetwork", "zone"},
 			},
 			{
 				ResourceName:       "google_compute_network_endpoint_group.neg",
@@ -141,7 +141,7 @@ func TestAccComputeNetworkEndpointGroup_networkEndpointGroupNonGcpExample(t *tes
 				ResourceName:            "google_compute_network_endpoint_group.neg",
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"network", "subnetwork", "zone"},
+				ImportStateVerifyIgnore: []string{"annotations", "network", "subnetwork", "zone"},
 			},
 			{
 				ResourceName:       "google_compute_network_endpoint_group.neg",
@@ -171,6 +171,72 @@ resource "google_compute_network_endpoint" "default-endpoint" {
 
 resource "google_compute_network" "default" {
   name = "%{network_name}"
+}
+`, context)
+}
+
+func TestAccComputeNetworkEndpointGroup_networkEndpointGroupAnnotationsExample(t *testing.T) {
+	t.Parallel()
+
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"neg_name":        "tf-test-my-lb-neg" + randomSuffix,
+		"network_name":    "tf-test-neg-network" + randomSuffix,
+		"subnetwork_name": "tf-test-neg-subnetwork" + randomSuffix,
+		"random_suffix":   randomSuffix,
+	}
+
+	acctest.AssertRequestApiVersion(t, "projects/{{project}}/zones/{{zone}}/networkEndpointGroups", compute.ComputeNetworkEndpointGroupApiVersion)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckComputeNetworkEndpointGroupDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccComputeNetworkEndpointGroup_networkEndpointGroupAnnotationsExample(context),
+			},
+			{
+				ResourceName:            "google_compute_network_endpoint_group.neg",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"annotations", "network", "subnetwork", "zone"},
+			},
+			{
+				ResourceName:       "google_compute_network_endpoint_group.neg",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccComputeNetworkEndpointGroup_networkEndpointGroupAnnotationsExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_compute_network_endpoint_group" "neg" {
+  name         = "%{neg_name}"
+  network      = google_compute_network.default.id
+  subnetwork   = google_compute_subnetwork.default.id
+  default_port = "90"
+  zone         = "us-central1-a"
+  annotations = {
+    env   = "test"
+    owner = "team-a"
+  }
+}
+
+resource "google_compute_network" "default" {
+  name                    = "%{network_name}"
+  auto_create_subnetworks = false
+}
+
+resource "google_compute_subnetwork" "default" {
+  name          = "%{subnetwork_name}"
+  ip_cidr_range = "10.0.0.0/16"
+  region        = "us-central1"
+  network       = google_compute_network.default.id
 }
 `, context)
 }

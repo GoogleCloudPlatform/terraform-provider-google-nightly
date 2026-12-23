@@ -449,6 +449,115 @@ bastion server for the SSH tunnel.`,
 				},
 				ConflictsWith: []string{"static_ip_connectivity", "vpc_peering_connectivity"},
 			},
+			"sqlserver_homogeneous_migration_job_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Configuration for SQL Server homogeneous migration.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"backup_file_pattern": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Description: `Pattern that describes the default backup naming strategy. The
+specified pattern should ensure lexicographical order of backups. The
+pattern must define one of the following capture group sets:
+Capture group set #1
+yy/yyyy - year, 2 or 4 digits mm - month number, 1-12 dd - day of month,
+1-31 hh - hour of day, 00-23 mi - minutes, 00-59 ss - seconds, 00-59
+Example: For backup file TestDB_20230802_155400.trn, use pattern:
+'(?<database>.*)_backup_(?<yyyy>\d{4})(?<mm>\d{2})(?<dd>\d{2})_(?<hh>\d{2})(?<mi>\d{2})(?<ss>\d{2}).trn'
+Capture group set #2
+timestamp - unix timestamp
+Example: For backup file TestDB.1691448254.trn, use pattern:
+'(?<database>.*)\.(?<timestamp>\d*).trn' or
+'(?<database>.*)\.(?<epoch>\d*).trn'`,
+						},
+						"dag_config": {
+							Type:     schema.TypeList,
+							Optional: true,
+							ForceNew: true,
+							Description: `Configuration for distributed availability group (DAG) for the SQL Server
+homogeneous migration.`,
+							MaxItems: 1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"linked_server": {
+										Type:     schema.TypeString,
+										Required: true,
+										ForceNew: true,
+										Description: `The name of the linked server that points to the source SQL Server
+instance. Only used by DAG migrations.`,
+									},
+									"source_ag": {
+										Type:        schema.TypeString,
+										Required:    true,
+										ForceNew:    true,
+										Description: `The name of the source availability group. Only used by DAG migrations.`,
+									},
+								},
+							},
+						},
+						"database_backups": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Backup details per database in Cloud Storage.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"database": {
+										Type:        schema.TypeString,
+										Required:    true,
+										Description: `Name of a SQL Server database for which to define backup configuration.`,
+									},
+									"encryption_options": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Encryption settings for the database. Required if provided database backups
+are encrypted. Encryption settings include path to certificate, path to
+certificate private key, and key password.`,
+										MaxItems: 1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"cert_path": {
+													Type:     schema.TypeString,
+													Required: true,
+													Description: `Path to the Certificate (.cer) in Cloud Storage, in the form
+'gs://bucketName/fileName'. The instance must have write permissions
+to the bucket and read access to the file.`,
+												},
+												"pvk_password": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `Password that encrypts the private key.`,
+													Sensitive:   true,
+												},
+												"pvk_path": {
+													Type:     schema.TypeString,
+													Required: true,
+													Description: `Path to the Certificate Private Key (.pvk) in Cloud Storage, in the
+form 'gs://bucketName/fileName'. The instance must have write
+permissions to the bucket and read access to the file.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"promote_when_ready": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: `Promote databases when ready.`,
+						},
+						"use_diff_backup": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `Enable differential backups.`,
+						},
+					},
+				},
+			},
 			"static_ip_connectivity": {
 				Type:     schema.TypeList,
 				Optional: true,
@@ -616,6 +725,12 @@ func resourceDatabaseMigrationServiceMigrationJobCreate(d *schema.ResourceData, 
 		return err
 	} else if v, ok := d.GetOkExists("postgres_homogeneous_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(postgresHomogeneousConfigProp)) && (ok || !reflect.DeepEqual(v, postgresHomogeneousConfigProp)) {
 		obj["postgresHomogeneousConfig"] = postgresHomogeneousConfigProp
+	}
+	sqlserverHomogeneousMigrationJobConfigProp, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(d.Get("sqlserver_homogeneous_migration_job_config"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("sqlserver_homogeneous_migration_job_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(sqlserverHomogeneousMigrationJobConfigProp)) && (ok || !reflect.DeepEqual(v, sqlserverHomogeneousMigrationJobConfigProp)) {
+		obj["sqlserverHomogeneousMigrationJobConfig"] = sqlserverHomogeneousMigrationJobConfigProp
 	}
 	dumpPathProp, err := expandDatabaseMigrationServiceMigrationJobDumpPath(d.Get("dump_path"), d, config)
 	if err != nil {
@@ -902,6 +1017,12 @@ func resourceDatabaseMigrationServiceMigrationJobUpdate(d *schema.ResourceData, 
 	} else if v, ok := d.GetOkExists("postgres_homogeneous_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, postgresHomogeneousConfigProp)) {
 		obj["postgresHomogeneousConfig"] = postgresHomogeneousConfigProp
 	}
+	sqlserverHomogeneousMigrationJobConfigProp, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(d.Get("sqlserver_homogeneous_migration_job_config"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("sqlserver_homogeneous_migration_job_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, sqlserverHomogeneousMigrationJobConfigProp)) {
+		obj["sqlserverHomogeneousMigrationJobConfig"] = sqlserverHomogeneousMigrationJobConfigProp
+	}
 	dumpPathProp, err := expandDatabaseMigrationServiceMigrationJobDumpPath(d.Get("dump_path"), d, config)
 	if err != nil {
 		return err
@@ -962,6 +1083,10 @@ func resourceDatabaseMigrationServiceMigrationJobUpdate(d *schema.ResourceData, 
 
 	if d.HasChange("postgres_homogeneous_config") {
 		updateMask = append(updateMask, "postgresHomogeneousConfig")
+	}
+
+	if d.HasChange("sqlserver_homogeneous_migration_job_config") {
+		updateMask = append(updateMask, "sqlserverHomogeneousMigrationJobConfig")
 	}
 
 	if d.HasChange("dump_path") {
@@ -1525,6 +1650,124 @@ func flattenDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfigMaxAddi
 	return v // let terraform core handle it otherwise
 }
 
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["backup_file_pattern"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(original["backupFilePattern"], d, config)
+	transformed["database_backups"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(original["databaseBackups"], d, config)
+	transformed["use_diff_backup"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(original["useDiffBackup"], d, config)
+	transformed["promote_when_ready"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(original["promoteWhenReady"], d, config)
+	transformed["dag_config"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(original["dagConfig"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+
+	// encryption_options.pvk_password is INPUT_ONLY and never returned by GET.
+	// Preserve existing state values by database name, with index fallback.
+	pvkPasswordsByDB := make(map[string]string)
+	pvkPasswordsByIndex := make(map[int]string)
+	if existingBackups, ok := d.Get("sqlserver_homogeneous_migration_job_config.0.database_backups").([]interface{}); ok {
+		for idx, rawExisting := range existingBackups {
+			existingMap, ok := rawExisting.(map[string]interface{})
+			if !ok {
+				continue
+			}
+			encList, ok := existingMap["encryption_options"].([]interface{})
+			if !ok || len(encList) == 0 {
+				continue
+			}
+			encMap, ok := encList[0].(map[string]interface{})
+			if !ok {
+				continue
+			}
+			if pw, ok := encMap["pvk_password"].(string); ok && pw != "" {
+				pvkPasswordsByIndex[idx] = pw
+				if dbName, ok := existingMap["database"].(string); ok && dbName != "" {
+					pvkPasswordsByDB[dbName] = pw
+				}
+			}
+		}
+	}
+
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		item := map[string]interface{}{
+			"database": original["database"],
+		}
+		if encRaw, ok := original["encryptionOptions"].(map[string]interface{}); ok && len(encRaw) > 0 {
+			encItem := map[string]interface{}{
+				"cert_path": encRaw["certPath"],
+				"pvk_path":  encRaw["pvkPath"],
+			}
+			if pw, ok := encRaw["pvkPassword"].(string); ok && pw != "" {
+				encItem["pvk_password"] = pw
+			} else if dbName, ok := original["database"].(string); ok && pvkPasswordsByDB[dbName] != "" {
+				encItem["pvk_password"] = pvkPasswordsByDB[dbName]
+			} else if pw, ok := pvkPasswordsByIndex[i]; ok {
+				encItem["pvk_password"] = pw
+			}
+			item["encryption_options"] = []interface{}{encItem}
+		}
+		transformed = append(transformed, item)
+	}
+	return transformed
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["source_ag"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(original["sourceAg"], d, config)
+	transformed["linked_server"] =
+		flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(original["linkedServer"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
 func flattenDatabaseMigrationServiceMigrationJobDumpPath(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
@@ -1905,6 +2148,189 @@ func expandDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfigIsNative
 }
 
 func expandDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfigMaxAdditionalSubscriptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedBackupFilePattern, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(original["backup_file_pattern"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBackupFilePattern); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["backupFilePattern"] = transformedBackupFilePattern
+	}
+
+	transformedDatabaseBackups, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(original["database_backups"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDatabaseBackups); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["databaseBackups"] = transformedDatabaseBackups
+	}
+
+	transformedUseDiffBackup, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(original["use_diff_backup"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedUseDiffBackup); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["useDiffBackup"] = transformedUseDiffBackup
+	}
+
+	transformedPromoteWhenReady, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(original["promote_when_ready"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPromoteWhenReady); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["promoteWhenReady"] = transformedPromoteWhenReady
+	}
+
+	transformedDagConfig, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(original["dag_config"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedDagConfig); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["dagConfig"] = transformedDagConfig
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigBackupFilePattern(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackups(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedDatabase, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsDatabase(original["database"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDatabase); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["database"] = transformedDatabase
+		}
+
+		transformedEncryptionOptions, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptions(original["encryption_options"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedEncryptionOptions); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["encryptionOptions"] = transformedEncryptionOptions
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsDatabase(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedCertPath, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsCertPath(original["cert_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedCertPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["certPath"] = transformedCertPath
+	}
+
+	transformedPvkPath, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPath(original["pvk_path"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPvkPath); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pvkPath"] = transformedPvkPath
+	}
+
+	transformedPvkPassword, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPassword(original["pvk_password"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedPvkPassword); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["pvkPassword"] = transformedPvkPassword
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsCertPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPath(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDatabaseBackupsEncryptionOptionsPvkPassword(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigUseDiffBackup(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigPromoteWhenReady(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedSourceAg, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(original["source_ag"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSourceAg); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["sourceAg"] = transformedSourceAg
+	}
+
+	transformedLinkedServer, err := expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(original["linked_server"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedLinkedServer); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["linkedServer"] = transformedLinkedServer
+	}
+
+	return transformed, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigSourceAg(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfigDagConfigLinkedServer(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 
@@ -2306,6 +2732,9 @@ func ResourceDatabaseMigrationServiceMigrationJobFlatten(d *schema.ResourceData,
 		return fmt.Errorf("Error reading MigrationJob: %s", err)
 	}
 	if err = d.Set("postgres_homogeneous_config", flattenDatabaseMigrationServiceMigrationJobPostgresHomogeneousConfig(res["postgresHomogeneousConfig"], d, config)); err != nil {
+		return fmt.Errorf("Error reading MigrationJob: %s", err)
+	}
+	if err = d.Set("sqlserver_homogeneous_migration_job_config", flattenDatabaseMigrationServiceMigrationJobSqlserverHomogeneousMigrationJobConfig(res["sqlserverHomogeneousMigrationJobConfig"], d, config)); err != nil {
 		return fmt.Errorf("Error reading MigrationJob: %s", err)
 	}
 	if err = d.Set("dump_path", flattenDatabaseMigrationServiceMigrationJobDumpPath(res["dumpPath"], d, config)); err != nil {

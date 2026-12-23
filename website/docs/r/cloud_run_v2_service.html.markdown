@@ -750,7 +750,7 @@ resource "google_storage_bucket_object" "source_tar" {
   provider = google-beta
   name   = "function-source.zip"
   bucket = google_storage_bucket.sourcebucket.name
-  source = "./test-fixtures/cr-zip-nodejs-hello.tar.gz"
+  source = "/path/to/cr-zip-nodejs-hello.tar.gz"
 }
 
 resource "google_cloud_run_v2_service" "default" {

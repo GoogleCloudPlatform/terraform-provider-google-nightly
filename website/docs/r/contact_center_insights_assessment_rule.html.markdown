@@ -200,6 +200,12 @@ In addition to the arguments listed above, the following computed attributes are
   Format:
   projects/{project}/locations/{location}/assessmentRules/{assessment_rule}
 
+* `satisfies_pzi` -
+  Whether this resource is zone isolated.
+
+* `satisfies_pzs` -
+  Whether this resource is zone separated.
+
 * `update_time` -
   The most recent time at which this assessment rule was updated.
 

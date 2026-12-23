@@ -41,17 +41,20 @@ To get more information about RegionalMulticastGroupProducerActivation, see:
 
 ```hcl
 resource "google_compute_network" "default" {
+  provider                = google-nightly
   name                    = "test-network-rmgpa"
   auto_create_subnetworks = false
 }
 
 resource "google_network_services_multicast_domain" "default" {
+  provider            = google-nightly
   multicast_domain_id = "test-domain-rmgpa"
   location            = "global"
   admin_network       = google_compute_network.default.id
 }
 
 resource "google_network_services_regional_multicast_domain_activation" "default" {
+  provider                                = google-nightly
   regional_multicast_domain_activation_id = "test-domain-activation-rmgpa"
   location                                = "us-central1"
   multicast_domain                        = google_network_services_multicast_domain.default.id
@@ -62,6 +65,7 @@ resource "google_network_services_regional_multicast_domain_activation" "default
 }
 
 resource "google_network_connectivity_internal_range" "default" {
+  provider      = google-nightly
   name          = "test-internal-range-rmgpa"
   network       = google_compute_network.default.id
   usage         = "FOR_VPC"
@@ -70,6 +74,7 @@ resource "google_network_connectivity_internal_range" "default" {
 }
 
 resource "google_network_services_multicast_group_range" "default" {
+  provider                 = google-nightly
   multicast_group_range_id = "test-group-range-rmgpa"
   location                 = "global"
   multicast_domain         = google_network_services_multicast_domain.default.id
@@ -77,6 +82,7 @@ resource "google_network_services_multicast_group_range" "default" {
 }
 
 resource "google_network_services_regional_multicast_group_range_activation" "default" {
+  provider                                     = google-nightly
   regional_multicast_group_range_activation_id = "test-group-range-activation-rmgpa"
   location                                     = "us-central1"
   multicast_group_range                        = google_network_services_multicast_group_range.default.id
@@ -84,6 +90,7 @@ resource "google_network_services_regional_multicast_group_range_activation" "de
 }
 
 resource "google_network_services_regional_multicast_producer_association" "default" {
+  provider                                   = google-nightly
   regional_multicast_producer_association_id = "test-producer-association-rmgpa"
   location                                   = "us-central1"
   network                                    = google_compute_network.default.id
@@ -91,6 +98,7 @@ resource "google_network_services_regional_multicast_producer_association" "defa
 }
 
 resource "google_network_services_regional_multicast_group_producer_activation" rmgpa_test {
+  provider                                        = google-nightly
   regional_multicast_group_producer_activation_id = "test-group-producer-activation-rmgpa"
   location                                      = "us-central1"
   regional_multicast_group_range_activation     = google_network_services_regional_multicast_group_range_activation.default.id

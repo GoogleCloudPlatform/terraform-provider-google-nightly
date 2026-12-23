@@ -513,6 +513,86 @@ You may set this, for example:
 					},
 				},
 			},
+			"input_parameter_definitions": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Defined structured input parameters for this flow.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"name": {
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `Name of parameter.`,
+						},
+						"type_schema": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `Type schema of parameter.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"inline_schema": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Set if this is an inline schema definition.
+This field is part of a union field 'schema': Only one of 'inlineSchema' or 'schemaReference' may be set.`,
+										MaxItems: 1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"type": {
+													Type:         schema.TypeString,
+													Required:     true,
+													ValidateFunc: verify.ValidateEnum([]string{"STRING", "NUMBER", "BOOLEAN", "ARRAY"}),
+													Description: `Data type of the schema.
+* STRING: Represents any string value.
+* NUMBER: Represents any number value.
+* BOOLEAN: Represents a boolean value.
+* ARRAY: Represents a repeated value. Possible values: ["STRING", "NUMBER", "BOOLEAN", "ARRAY"]`,
+												},
+												"items": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													ValidateFunc: validation.StringIsJSON,
+													StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+													Description: `Schema of the elements if this is an ARRAY type.
+This field uses JSON data as a string. The value provided must be a valid JSON representation of a TypeSchema object.`,
+												},
+											},
+										},
+									},
+									"schema_reference": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Set if this is a schema reference.
+This field is part of a union field 'schema': Only one of 'inlineSchema' or 'schemaReference' may be set.`,
+										MaxItems: 1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"schema": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The name of the schema.`,
+												},
+												"tool": {
+													Type:     schema.TypeString,
+													Required: true,
+													Description: `The tool that contains this schema definition.
+Format: 'projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>'.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"description": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Human-readable description of the parameter. Limited to 300 characters.`,
+						},
+					},
+				},
+			},
 			"knowledge_connector_settings": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -1011,6 +1091,86 @@ If the returned score value is less than the threshold value, then a no-match ev
 							Description: `Indicates the type of NLU model.
 * MODEL_TYPE_STANDARD: Use standard NLU model.
 * MODEL_TYPE_ADVANCED: Use advanced NLU model. Possible values: ["MODEL_TYPE_STANDARD", "MODEL_TYPE_ADVANCED"]`,
+						},
+					},
+				},
+			},
+			"output_parameter_definitions": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Defined structured output parameters for this flow.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"name": {
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: `Name of parameter.`,
+						},
+						"type_schema": {
+							Type:        schema.TypeList,
+							Required:    true,
+							Description: `Type schema of parameter.`,
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"inline_schema": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Set if this is an inline schema definition.
+This field is part of a union field 'schema': Only one of 'inlineSchema' or 'schemaReference' may be set.`,
+										MaxItems: 1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"type": {
+													Type:         schema.TypeString,
+													Required:     true,
+													ValidateFunc: verify.ValidateEnum([]string{"STRING", "NUMBER", "BOOLEAN", "ARRAY"}),
+													Description: `Data type of the schema.
+* STRING: Represents any string value.
+* NUMBER: Represents any number value.
+* BOOLEAN: Represents a boolean value.
+* ARRAY: Represents a repeated value. Possible values: ["STRING", "NUMBER", "BOOLEAN", "ARRAY"]`,
+												},
+												"items": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													ValidateFunc: validation.StringIsJSON,
+													StateFunc:    func(v interface{}) string { s, _ := structure.NormalizeJsonString(v); return s },
+													Description: `Schema of the elements if this is an ARRAY type.
+This field uses JSON data as a string. The value provided must be a valid JSON representation of a TypeSchema object.`,
+												},
+											},
+										},
+									},
+									"schema_reference": {
+										Type:     schema.TypeList,
+										Optional: true,
+										Description: `Set if this is a schema reference.
+This field is part of a union field 'schema': Only one of 'inlineSchema' or 'schemaReference' may be set.`,
+										MaxItems: 1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"schema": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: `The name of the schema.`,
+												},
+												"tool": {
+													Type:     schema.TypeString,
+													Required: true,
+													Description: `The tool that contains this schema definition.
+Format: 'projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>'.`,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"description": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Human-readable description of the parameter. Limited to 300 characters.`,
 						},
 					},
 				},
@@ -1568,6 +1728,18 @@ func resourceDialogflowCXFlowCreate(d *schema.ResourceData, meta interface{}) er
 	} else if v, ok := d.GetOkExists("knowledge_connector_settings"); !tpgresource.IsEmptyValue(reflect.ValueOf(knowledgeConnectorSettingsProp)) && (ok || !reflect.DeepEqual(v, knowledgeConnectorSettingsProp)) {
 		obj["knowledgeConnectorSettings"] = knowledgeConnectorSettingsProp
 	}
+	inputParameterDefinitionsProp, err := expandDialogflowCXFlowInputParameterDefinitions(d.Get("input_parameter_definitions"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("input_parameter_definitions"); !tpgresource.IsEmptyValue(reflect.ValueOf(inputParameterDefinitionsProp)) && (ok || !reflect.DeepEqual(v, inputParameterDefinitionsProp)) {
+		obj["inputParameterDefinitions"] = inputParameterDefinitionsProp
+	}
+	outputParameterDefinitionsProp, err := expandDialogflowCXFlowOutputParameterDefinitions(d.Get("output_parameter_definitions"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("output_parameter_definitions"); !tpgresource.IsEmptyValue(reflect.ValueOf(outputParameterDefinitionsProp)) && (ok || !reflect.DeepEqual(v, outputParameterDefinitionsProp)) {
+		obj["outputParameterDefinitions"] = outputParameterDefinitionsProp
+	}
 	languageCodeProp, err := expandDialogflowCXFlowLanguageCode(d.Get("language_code"), d, config)
 	if err != nil {
 		return err
@@ -1868,6 +2040,18 @@ func resourceDialogflowCXFlowUpdate(d *schema.ResourceData, meta interface{}) er
 	} else if v, ok := d.GetOkExists("knowledge_connector_settings"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, knowledgeConnectorSettingsProp)) {
 		obj["knowledgeConnectorSettings"] = knowledgeConnectorSettingsProp
 	}
+	inputParameterDefinitionsProp, err := expandDialogflowCXFlowInputParameterDefinitions(d.Get("input_parameter_definitions"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("input_parameter_definitions"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, inputParameterDefinitionsProp)) {
+		obj["inputParameterDefinitions"] = inputParameterDefinitionsProp
+	}
+	outputParameterDefinitionsProp, err := expandDialogflowCXFlowOutputParameterDefinitions(d.Get("output_parameter_definitions"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("output_parameter_definitions"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, outputParameterDefinitionsProp)) {
+		obj["outputParameterDefinitions"] = outputParameterDefinitionsProp
+	}
 
 	url, err := tpgresource.ReplaceVars(d, config, transport_tpg.BaseUrl(Product, config)+"{{parent}}/flows/{{name}}")
 	if err != nil {
@@ -1911,6 +2095,14 @@ func resourceDialogflowCXFlowUpdate(d *schema.ResourceData, meta interface{}) er
 
 	if d.HasChange("knowledge_connector_settings") {
 		updateMask = append(updateMask, "knowledgeConnectorSettings")
+	}
+
+	if d.HasChange("input_parameter_definitions") {
+		updateMask = append(updateMask, "inputParameterDefinitions")
+	}
+
+	if d.HasChange("output_parameter_definitions") {
+		updateMask = append(updateMask, "outputParameterDefinitions")
 	}
 	// updateMask is a URL parameter but not present in the schema, so ReplaceVars
 	// won't set it
@@ -3699,6 +3891,200 @@ func flattenDialogflowCXFlowKnowledgeConnectorSettingsTargetPage(v interface{}, 
 }
 
 func flattenDialogflowCXFlowKnowledgeConnectorSettingsTargetFlow(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowInputParameterDefinitions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"name":        flattenDialogflowCXFlowInputParameterDefinitionsName(original["name"], d, config),
+			"description": flattenDialogflowCXFlowInputParameterDefinitionsDescription(original["description"], d, config),
+			"type_schema": flattenDialogflowCXFlowInputParameterDefinitionsTypeSchema(original["typeSchema"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenDialogflowCXFlowInputParameterDefinitionsName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowInputParameterDefinitionsDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["inline_schema"] =
+		flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchema(original["inlineSchema"], d, config)
+	transformed["schema_reference"] =
+		flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReference(original["schemaReference"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["type"] =
+		flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaType(original["type"], d, config)
+	transformed["items"] =
+		flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaItems(original["items"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaItems(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("[ERROR] failed to marshal schema to JSON: %v", err)
+	}
+	return string(b)
+}
+
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReference(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["tool"] =
+		flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceTool(original["tool"], d, config)
+	transformed["schema"] =
+		flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceSchema(original["schema"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceTool(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowOutputParameterDefinitions(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return v
+	}
+	l := v.([]interface{})
+	transformed := make([]interface{}, 0, len(l))
+	for i, raw := range l {
+		_ = i
+		original := raw.(map[string]interface{})
+		if len(original) < 1 {
+			// Do not include empty json objects coming back from the api
+			continue
+		}
+		transformed = append(transformed, map[string]interface{}{
+			"name":        flattenDialogflowCXFlowOutputParameterDefinitionsName(original["name"], d, config),
+			"description": flattenDialogflowCXFlowOutputParameterDefinitionsDescription(original["description"], d, config),
+			"type_schema": flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchema(original["typeSchema"], d, config),
+		})
+	}
+	return transformed
+}
+func flattenDialogflowCXFlowOutputParameterDefinitionsName(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowOutputParameterDefinitionsDescription(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["inline_schema"] =
+		flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchema(original["inlineSchema"], d, config)
+	transformed["schema_reference"] =
+		flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReference(original["schemaReference"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["type"] =
+		flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaType(original["type"], d, config)
+	transformed["items"] =
+		flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaItems(original["items"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaType(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaItems(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("[ERROR] failed to marshal schema to JSON: %v", err)
+	}
+	return string(b)
+}
+
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReference(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+	original := v.(map[string]interface{})
+	if len(original) == 0 {
+		return nil
+	}
+	transformed := make(map[string]interface{})
+	transformed["tool"] =
+		flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceTool(original["tool"], d, config)
+	transformed["schema"] =
+		flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceSchema(original["schema"], d, config)
+	return []interface{}{transformed}
+}
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceTool(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceSchema(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -6418,6 +6804,322 @@ func expandDialogflowCXFlowKnowledgeConnectorSettingsTargetFlow(v interface{}, d
 	return v, nil
 }
 
+func expandDialogflowCXFlowInputParameterDefinitions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandDialogflowCXFlowInputParameterDefinitionsName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		transformedDescription, err := expandDialogflowCXFlowInputParameterDefinitionsDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedTypeSchema, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchema(original["type_schema"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTypeSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["typeSchema"] = transformedTypeSchema
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedInlineSchema, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchema(original["inline_schema"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInlineSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["inlineSchema"] = transformedInlineSchema
+	}
+
+	transformedSchemaReference, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReference(original["schema_reference"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSchemaReference); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["schemaReference"] = transformedSchemaReference
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedType, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaType(original["type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["type"] = transformedType
+	}
+
+	transformedItems, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaItems(original["items"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedItems); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["items"] = transformedItems
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaInlineSchemaItems(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReference(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTool, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceTool(original["tool"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTool); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tool"] = transformedTool
+	}
+
+	transformedSchema, err := expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceSchema(original["schema"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["schema"] = transformedSchema
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceTool(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowInputParameterDefinitionsTypeSchemaSchemaReferenceSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitions(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	req := make([]interface{}, 0, len(l))
+	for _, raw := range l {
+		if raw == nil {
+			continue
+		}
+		original := raw.(map[string]interface{})
+		transformed := make(map[string]interface{})
+
+		transformedName, err := expandDialogflowCXFlowOutputParameterDefinitionsName(original["name"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedName); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["name"] = transformedName
+		}
+
+		transformedDescription, err := expandDialogflowCXFlowOutputParameterDefinitionsDescription(original["description"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedDescription); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["description"] = transformedDescription
+		}
+
+		transformedTypeSchema, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchema(original["type_schema"], d, config)
+		if err != nil {
+			return nil, err
+		} else if val := reflect.ValueOf(transformedTypeSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+			transformed["typeSchema"] = transformedTypeSchema
+		}
+
+		req = append(req, transformed)
+	}
+	return req, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsDescription(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedInlineSchema, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchema(original["inline_schema"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedInlineSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["inlineSchema"] = transformedInlineSchema
+	}
+
+	transformedSchemaReference, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReference(original["schema_reference"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSchemaReference); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["schemaReference"] = transformedSchemaReference
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedType, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaType(original["type"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedType); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["type"] = transformedType
+	}
+
+	transformedItems, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaItems(original["items"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedItems); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["items"] = transformedItems
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaType(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaInlineSchemaItems(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	b := []byte(v.(string))
+	if len(b) == 0 {
+		return nil, nil
+	}
+	var j interface{}
+	if err := json.Unmarshal(b, &j); err != nil {
+		return nil, err
+	}
+	return j, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReference(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedTool, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceTool(original["tool"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedTool); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["tool"] = transformedTool
+	}
+
+	transformedSchema, err := expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceSchema(original["schema"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedSchema); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["schema"] = transformedSchema
+	}
+
+	return transformed, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceTool(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDialogflowCXFlowOutputParameterDefinitionsTypeSchemaSchemaReferenceSchema(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
 func expandDialogflowCXFlowLanguageCode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
@@ -6458,6 +7160,12 @@ func ResourceDialogflowCXFlowFlatten(d *schema.ResourceData, meta interface{}, r
 		return fmt.Errorf("Error reading Flow: %s", err)
 	}
 	if err = d.Set("knowledge_connector_settings", flattenDialogflowCXFlowKnowledgeConnectorSettings(res["knowledgeConnectorSettings"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Flow: %s", err)
+	}
+	if err = d.Set("input_parameter_definitions", flattenDialogflowCXFlowInputParameterDefinitions(res["inputParameterDefinitions"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Flow: %s", err)
+	}
+	if err = d.Set("output_parameter_definitions", flattenDialogflowCXFlowOutputParameterDefinitions(res["outputParameterDefinitions"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Flow: %s", err)
 	}
 	if err = d.Set("language_code", flattenDialogflowCXFlowLanguageCode(res["languageCode"], d, config)); err != nil {

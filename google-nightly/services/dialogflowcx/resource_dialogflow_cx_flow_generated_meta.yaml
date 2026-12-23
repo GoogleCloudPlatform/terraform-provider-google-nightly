@@ -48,6 +48,13 @@ fields:
       json: true
     - api_field: eventHandlers.triggerFulfillment.tag
     - api_field: eventHandlers.triggerFulfillment.webhook
+    - api_field: inputParameterDefinitions.description
+    - api_field: inputParameterDefinitions.name
+    - api_field: inputParameterDefinitions.typeSchema.inlineSchema.items
+      json: true
+    - api_field: inputParameterDefinitions.typeSchema.inlineSchema.type
+    - api_field: inputParameterDefinitions.typeSchema.schemaReference.schema
+    - api_field: inputParameterDefinitions.typeSchema.schemaReference.tool
     - field: is_default_start_flow
       provider_only: true
     - api_field: knowledgeConnectorSettings.dataStoreConnections.dataStore
@@ -102,6 +109,13 @@ fields:
     - api_field: nluSettings.classificationThreshold
     - api_field: nluSettings.modelTrainingMode
     - api_field: nluSettings.modelType
+    - api_field: outputParameterDefinitions.description
+    - api_field: outputParameterDefinitions.name
+    - api_field: outputParameterDefinitions.typeSchema.inlineSchema.items
+      json: true
+    - api_field: outputParameterDefinitions.typeSchema.inlineSchema.type
+    - api_field: outputParameterDefinitions.typeSchema.schemaReference.schema
+    - api_field: outputParameterDefinitions.typeSchema.schemaReference.tool
     - field: parent
       provider_only: true
     - api_field: transitionRouteGroups

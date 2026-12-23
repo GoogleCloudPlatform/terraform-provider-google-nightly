@@ -71,7 +71,7 @@ func TestAccComputeInterconnectAttachment_interconnectAttachmentBasicExample(t *
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
 		CheckDestroy:             testAccCheckComputeInterconnectAttachmentDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -153,7 +153,7 @@ func TestAccComputeInterconnectAttachment_interconnectAttachmentDedicatedExample
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
 		CheckDestroy:             testAccCheckComputeInterconnectAttachmentDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -272,7 +272,7 @@ func TestAccComputeInterconnectAttachment_computeInterconnectAttachmentIpsecEncr
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
 		CheckDestroy:             testAccCheckComputeInterconnectAttachmentDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -346,7 +346,7 @@ func TestAccComputeInterconnectAttachment_computeInterconnectAttachmentCustomRan
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
 		CheckDestroy:             testAccCheckComputeInterconnectAttachmentDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -438,9 +438,12 @@ func TestAccComputeInterconnectAttachment_interconnectAttachmentMulticastEnabled
 
 func testAccComputeInterconnectAttachment_interconnectAttachmentMulticastEnabledExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
-data "google_project" "project" {}
+data "google_project" "project" {
+  provider = google-nightly
+}
 
 resource "google_compute_interconnect" "foobar" {
+  provider             = google-nightly
   name                 = "%{interconnect_name}"
   customer_name        = "internal_customer" # Special customer only available for Google testing.
   interconnect_type    = "DEDICATED"
@@ -450,6 +453,7 @@ resource "google_compute_interconnect" "foobar" {
 }
 
 resource "google_compute_interconnect_attachment" "on_prem" {
+  provider                 = google-nightly
   name                     = "%{interconnect_attachment_name}"
   type                     = "DEDICATED"
   interconnect             = google_compute_interconnect.foobar.id
@@ -464,7 +468,8 @@ resource "google_compute_interconnect_attachment" "on_prem" {
 }
 
 resource "google_compute_router" "foobar" {
-  name    = "%{router_name}"
+  provider = google-nightly
+  name     = "%{router_name}"
   network = google_compute_network.foobar.name
   region  = "us-east4"
   bgp {
@@ -473,6 +478,7 @@ resource "google_compute_router" "foobar" {
 }
 
 resource "google_compute_network" "foobar" {
+  provider                = google-nightly
   name                    = "%{network_name}"
   auto_create_subnetworks = false
 }

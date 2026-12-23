@@ -917,6 +917,23 @@ The following arguments are supported:
   Data enrichment configuration.
   Structure is [documented below](#nested_eventing_config_enrichment_config).
 
+* `proxy_destination_config` -
+  (Optional)
+  Proxy for Eventing auto-registration.
+  Structure is [documented below](#nested_eventing_config_proxy_destination_config).
+
+* `private_connectivity_enabled` -
+  (Optional)
+  Private Connectivity Enabled.
+
+* `events_listener_ingress_endpoint` -
+  (Optional)
+  Ingress endpoint of the event listener. This is used only when private connectivity is enabled.
+
+* `private_connectivity_allowlisted_projects` -
+  (Optional)
+  List of projects to be allowlisted for the service attachment created in the tenant project for eventing ingress supported only for connectors with private connectivity enabled.
+
 
 <a name="nested_eventing_config_registration_destination_config"></a>The `registration_destination_config` block supports:
 
@@ -1361,6 +1378,28 @@ The following arguments are supported:
 * `append_acl` -
   (Optional)
   Append ACL to the event.
+
+<a name="nested_eventing_config_proxy_destination_config"></a>The `proxy_destination_config` block supports:
+
+* `key` -
+  (Optional)
+  The key is the destination identifier that is supported by the Connector.
+
+* `destinations` -
+  (Optional)
+  The destinations for the key.
+  Structure is [documented below](#nested_eventing_config_proxy_destination_config_destinations).
+
+
+<a name="nested_eventing_config_proxy_destination_config_destinations"></a>The `destinations` block supports:
+
+* `host` -
+  (Optional)
+  For publicly routable host.
+
+* `port` -
+  (Optional)
+  The port is the target port number that is accepted by the destination.
 
 <a name="nested_traffic_shaping_configs"></a>The `traffic_shaping_configs` block supports:
 

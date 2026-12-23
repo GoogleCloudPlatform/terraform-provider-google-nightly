@@ -55,10 +55,10 @@ resource "google_container_analysis_regional_occurrence" "occurrence" {
   note_name    = google_container_analysis_regional_note.note.name
 
   attestation {
-    serialized_payload = filebase64("path/to/my/payload.json")
+    serialized_payload = filebase64("/path/to/my/payload.json")
     signatures {
       public_key_id = "openpgp4fpr:74FAF3B861BDA0870C7B6DEF607E48D2A663AEEA"
-      signature     = filebase64("path/to/my/payload.json.sig")
+      signature     = filebase64("/path/to/my/payload.json.sig")
     }
   }
 }

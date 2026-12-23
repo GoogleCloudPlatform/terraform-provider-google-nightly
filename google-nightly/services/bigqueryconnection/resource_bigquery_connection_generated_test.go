@@ -295,21 +295,124 @@ func TestAccBigqueryConnectionConnection_bigqueryConnectionAwsExample(t *testing
 
 	context := map[string]interface{}{
 		"connection_id": "tf-test-my-connection" + randomSuffix,
-		"iam_role_id":   "arn:aws:iam::999999999999:role/omnirole" + randomSuffix,
+		"iam_role_id":   "arn:aws:iam::999999999999:role/omnirole",
+		"random_suffix": randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"cache_enabled": true,
+		"connection_id": "tf-test-my-connection" + randomSuffix,
+		"iam_role_id":   "arn:aws:iam::999999999999:role/omnirole",
+		"random_suffix": randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"cache_enabled": false,
+		"connection_id": "tf-test-my-connection" + randomSuffix,
+		"iam_role_id":   "arn:aws:iam::999999999999:role/omnirole",
+		"random_suffix": randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
+		"cache_enabled": true,
+		"connection_id": "tf-test-my-connection" + randomSuffix,
+		"iam_role_id":   "arn:aws:iam::999999999999:role/omnirole",
+		"random_suffix": randomSuffix,
+	}
+
+	context_4 := map[string]interface{}{
+		"connection_id": "tf-test-my-connection" + randomSuffix,
+		"iam_role_id":   "arn:aws:iam::999999999999:role/omnirole",
 		"random_suffix": randomSuffix,
 	}
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
-		ExternalProviders: map[string]resource.ExternalProvider{
-			"random": {},
-			"time":   {},
-		},
-		CheckDestroy: testAccCheckBigqueryConnectionConnectionDestroyProducer(t),
+		CheckDestroy:             testAccCheckBigqueryConnectionConnectionDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAwsExample(context),
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAwsCacheExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAwsCacheExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAwsCacheExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAwsExample(context_4),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				ResourceName:            "google_bigquery_connection.connection",
@@ -343,6 +446,25 @@ resource "google_bigquery_connection" "connection" {
 `, context)
 }
 
+func testAccBigqueryConnectionConnection_bigqueryConnectionAwsCacheExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_bigquery_connection" "connection" {
+  connection_id = "%{connection_id}"
+  location      = "aws-us-east-1"
+  friendly_name = "👋"
+  description   = "a riveting description"
+  aws {
+    access_role {
+      iam_role_id = "%{iam_role_id}"
+    }
+    cross_cloud_cache_options {
+      enabled = %{cache_enabled}
+    }
+  }
+}
+`, context)
+}
+
 func TestAccBigqueryConnectionConnection_bigqueryConnectionAzureExample(t *testing.T) {
 	t.Parallel()
 
@@ -350,22 +472,129 @@ func TestAccBigqueryConnectionConnection_bigqueryConnectionAzureExample(t *testi
 
 	context := map[string]interface{}{
 		"connection_id":                   "tf-test-my-connection" + randomSuffix,
-		"customer_tenant_id":              "tf-test-customer-tenant-id" + randomSuffix,
-		"federated_application_client_id": "tf-test-b43eeeee-eeee-eeee-eeee-a480155501ce" + randomSuffix,
+		"customer_tenant_id":              "customer-tenant-id",
+		"federated_application_client_id": "b43eeeee-eeee-eeee-eeee-a480155501ce",
+		"random_suffix":                   randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"cache_enabled":                   true,
+		"connection_id":                   "tf-test-my-connection" + randomSuffix,
+		"customer_tenant_id":              "customer-tenant-id",
+		"federated_application_client_id": "b43eeeee-eeee-eeee-eeee-a480155501ce",
+		"random_suffix":                   randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"cache_enabled":                   false,
+		"connection_id":                   "tf-test-my-connection" + randomSuffix,
+		"customer_tenant_id":              "customer-tenant-id",
+		"federated_application_client_id": "b43eeeee-eeee-eeee-eeee-a480155501ce",
+		"random_suffix":                   randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
+		"cache_enabled":                   true,
+		"connection_id":                   "tf-test-my-connection" + randomSuffix,
+		"customer_tenant_id":              "customer-tenant-id",
+		"federated_application_client_id": "b43eeeee-eeee-eeee-eeee-a480155501ce",
+		"random_suffix":                   randomSuffix,
+	}
+
+	context_4 := map[string]interface{}{
+		"connection_id":                   "tf-test-my-connection" + randomSuffix,
+		"customer_tenant_id":              "customer-tenant-id",
+		"federated_application_client_id": "b43eeeee-eeee-eeee-eeee-a480155501ce",
 		"random_suffix":                   randomSuffix,
 	}
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
-		ExternalProviders: map[string]resource.ExternalProvider{
-			"random": {},
-			"time":   {},
-		},
-		CheckDestroy: testAccCheckBigqueryConnectionConnectionDestroyProducer(t),
+		CheckDestroy:             testAccCheckBigqueryConnectionConnectionDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAzureExample(context),
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAzureCacheExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAzureCacheExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAzureCacheExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_bigquery_connection.connection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"cloud_sql.0.credential.0.password_wo", "cloud_sql.0.credential.0.password_wo_version", "location"},
+			},
+			{
+				ResourceName:       "google_bigquery_connection.connection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccBigqueryConnectionConnection_bigqueryConnectionAzureExample(context_4),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_bigquery_connection.connection", plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				ResourceName:            "google_bigquery_connection.connection",
@@ -394,6 +623,24 @@ resource "google_bigquery_connection" "connection" {
       customer_tenant_id = "%{customer_tenant_id}"
       federated_application_client_id = "%{federated_application_client_id}"
    }
+}
+`, context)
+}
+
+func testAccBigqueryConnectionConnection_bigqueryConnectionAzureCacheExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+resource "google_bigquery_connection" "connection" {
+  connection_id = "%{connection_id}"
+  location      = "azure-eastus2"
+  friendly_name = "👋"
+  description   = "a riveting description"
+  azure {
+    customer_tenant_id              = "%{customer_tenant_id}"
+    federated_application_client_id = "%{federated_application_client_id}"
+    cross_cloud_cache_options {
+      enabled = %{cache_enabled}
+    }
+  }
 }
 `, context)
 }

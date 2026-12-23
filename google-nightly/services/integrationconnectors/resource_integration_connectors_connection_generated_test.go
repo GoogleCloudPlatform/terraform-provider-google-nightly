@@ -4011,6 +4011,294 @@ resource "google_integration_connectors_connection" "pubsubconnection" {
 `, context)
 }
 
+func testAccIntegrationConnectorsConnection_eventingConnectivityAndProxyExampleTest(t *testing.T) {
+	randomSuffix := acctest.RandString(t, 10)
+
+	context := map[string]interface{}{
+		"connection_name":                           "tf-test-test-pubsub" + randomSuffix,
+		"events_listener_ingress_endpoint":          "https://ingress1.example.com",
+		"private_connectivity_allowlisted_projects": "[\"allowlisted-project-1\", \"allowlisted-project-2\"]",
+		"private_connectivity_enabled":              true,
+		"proxy_host":                                "https://proxy1.example.com",
+		"proxy_key":                                 "proxy_destination_config_1",
+		"proxy_port":                                8443,
+		"random_suffix":                             randomSuffix,
+	}
+
+	context_1 := map[string]interface{}{
+		"connection_name":                           "tf-test-test-pubsub" + randomSuffix,
+		"events_listener_ingress_endpoint":          "https://ingress2.example.com",
+		"private_connectivity_allowlisted_projects": "[\"allowlisted-project-3\"]",
+		"private_connectivity_enabled":              false,
+		"proxy_host":                                "https://proxy2.example.com",
+		"proxy_key":                                 "proxy_destination_config_2",
+		"proxy_port":                                9443,
+		"random_suffix":                             randomSuffix,
+	}
+
+	context_2 := map[string]interface{}{
+		"connection_name":                           "tf-test-test-pubsub" + randomSuffix,
+		"events_listener_ingress_endpoint":          nil,
+		"private_connectivity_allowlisted_projects": nil,
+		"private_connectivity_enabled":              true,
+		"proxy_host":                                "https://proxy2.example.com",
+		"proxy_key":                                 nil,
+		"proxy_port":                                nil,
+		"random_suffix":                             randomSuffix,
+	}
+
+	context_3 := map[string]interface{}{
+		"connection_name":                           "tf-test-test-pubsub" + randomSuffix,
+		"events_listener_ingress_endpoint":          nil,
+		"private_connectivity_allowlisted_projects": nil,
+		"private_connectivity_enabled":              true,
+		"proxy_host":                                nil,
+		"proxy_key":                                 "proxy_destination_config_2",
+		"proxy_port":                                9443,
+		"random_suffix":                             randomSuffix,
+	}
+
+	context_4 := map[string]interface{}{
+		"connection_name": "tf-test-test-pubsub" + randomSuffix,
+		"proxy_key":       "proxy_destination_config_2",
+		"random_suffix":   randomSuffix,
+	}
+
+	context_5 := map[string]interface{}{
+		"connection_name": "tf-test-test-pubsub" + randomSuffix,
+		"random_suffix":   randomSuffix,
+	}
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		CheckDestroy:             testAccCheckIntegrationConnectorsConnectionDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyExample(context),
+			},
+			{
+				ResourceName:            "google_integration_connectors_connection.pubsubconnection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.pkce_verifier", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.redirect_uri", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.redirect_uri", "labels", "location", "name", "status.0.description", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_integration_connectors_connection.pubsubconnection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyExample(context_1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_integration_connectors_connection.pubsubconnection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_integration_connectors_connection.pubsubconnection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.pkce_verifier", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.redirect_uri", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.redirect_uri", "labels", "location", "name", "status.0.description", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_integration_connectors_connection.pubsubconnection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyExample(context_2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_integration_connectors_connection.pubsubconnection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_integration_connectors_connection.pubsubconnection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.pkce_verifier", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.redirect_uri", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.redirect_uri", "labels", "location", "name", "status.0.description", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_integration_connectors_connection.pubsubconnection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyExample(context_3),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_integration_connectors_connection.pubsubconnection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_integration_connectors_connection.pubsubconnection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.pkce_verifier", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.redirect_uri", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.redirect_uri", "labels", "location", "name", "status.0.description", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_integration_connectors_connection.pubsubconnection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyKeyOnlyExample(context_4),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_integration_connectors_connection.pubsubconnection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_integration_connectors_connection.pubsubconnection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.pkce_verifier", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.redirect_uri", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.redirect_uri", "labels", "location", "name", "status.0.description", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_integration_connectors_connection.pubsubconnection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+			{
+				Config: testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyClearExample(context_5),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("google_integration_connectors_connection.pubsubconnection", plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:            "google_integration_connectors_connection.pubsubconnection",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.pkce_verifier", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow.0.redirect_uri", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.auth_code", "eventing_config.0.listener_auth_config.0.oauth2_auth_code_flow_google_managed.0.redirect_uri", "labels", "location", "name", "status.0.description", "terraform_labels"},
+			},
+			{
+				ResourceName:       "google_integration_connectors_connection.pubsubconnection",
+				ImportState:        true,
+				ExpectNonEmptyPlan: true,
+				ImportStateKind:    resource.ImportBlockWithResourceIdentity,
+			},
+		},
+	})
+}
+
+func testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+data "google_project" "test_project" {
+}
+
+resource "google_integration_connectors_connection" "pubsubconnection" {
+  name              = "%{connection_name}"
+  description       = "tf eventing connectivity and proxy test"
+  location          = "us-central1"
+  service_account   = "${data.google_project.test_project.number}-compute@developer.gserviceaccount.com"
+  connector_version = "projects/${data.google_project.test_project.project_id}/locations/global/providers/gcp/connectors/pubsub/versions/1"
+  config_variable {
+    key          = "project_id"
+    string_value = "connectors-example"
+  }
+  config_variable {
+    key          = "topic_id"
+    string_value = "test"
+  }
+  eventing_config {
+    registration_destination_config {
+      key = "registration_destination_config"
+      destination {
+        host = "https://test.zendesk.com"
+      }
+    }
+    private_connectivity_enabled              = %{private_connectivity_enabled}
+    events_listener_ingress_endpoint          = "%{events_listener_ingress_endpoint}"
+    private_connectivity_allowlisted_projects = %{private_connectivity_allowlisted_projects}
+    proxy_destination_config {
+      key = "%{proxy_key}"
+      destinations {
+        host = "%{proxy_host}"
+        port = %{proxy_port}
+      }
+    }
+  }
+}
+`, context)
+}
+
+func testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyKeyOnlyExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+data "google_project" "test_project" {
+}
+
+resource "google_integration_connectors_connection" "pubsubconnection" {
+  name              = "%{connection_name}"
+  description       = "tf eventing connectivity and proxy test"
+  location          = "us-central1"
+  service_account   = "${data.google_project.test_project.number}-compute@developer.gserviceaccount.com"
+  connector_version = "projects/${data.google_project.test_project.project_id}/locations/global/providers/gcp/connectors/pubsub/versions/1"
+  config_variable {
+    key          = "project_id"
+    string_value = "connectors-example"
+  }
+  config_variable {
+    key          = "topic_id"
+    string_value = "test"
+  }
+  eventing_config {
+    registration_destination_config {
+      key = "registration_destination_config"
+      destination {
+        host = "https://test.zendesk.com"
+      }
+    }
+    proxy_destination_config {
+      key = "%{proxy_key}"
+    }
+  }
+}
+`, context)
+}
+
+func testAccIntegrationConnectorsConnection_integrationConnectorsConnectionEventingProxyClearExample(context map[string]interface{}) string {
+	return acctest.Nprintf(`
+data "google_project" "test_project" {
+}
+
+resource "google_integration_connectors_connection" "pubsubconnection" {
+  name              = "%{connection_name}"
+  description       = "tf eventing connectivity and proxy test"
+  location          = "us-central1"
+  service_account   = "${data.google_project.test_project.number}-compute@developer.gserviceaccount.com"
+  connector_version = "projects/${data.google_project.test_project.project_id}/locations/global/providers/gcp/connectors/pubsub/versions/1"
+  config_variable {
+    key          = "project_id"
+    string_value = "connectors-example"
+  }
+  config_variable {
+    key          = "topic_id"
+    string_value = "test"
+  }
+  eventing_config {
+    registration_destination_config {
+      key = "registration_destination_config"
+      destination {
+        host = "https://test.zendesk.com"
+      }
+    }
+  }
+}
+`, context)
+}
+
 func testAccCheckIntegrationConnectorsConnectionDestroyProducer(t *testing.T) func(s *terraform.State) error {
 	return func(s *terraform.State) error {
 		for name, rs := range s.RootModule().Resources {

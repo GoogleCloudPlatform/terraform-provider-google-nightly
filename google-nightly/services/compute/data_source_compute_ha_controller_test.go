@@ -47,7 +47,7 @@ func TestAccDataSourceComputeHaController_basic(t *testing.T) {
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderBetaFactories(t),
 		CheckDestroy:             testAccCheckComputeHaControllerDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
@@ -75,11 +75,13 @@ locals {
 }
 
 data "google_compute_image" "debian_13" {
-  family  = "debian-13"
-  project = "debian-cloud"
+  provider = google-nightly
+  family   = "debian-13"
+  project  = "debian-cloud"
 }
 
 resource "google_compute_region_disk" "regional_disk" {
+  provider                  = google-nightly
   name                      = "%{hac_name}-rd"
   physical_block_size_bytes = 4096
   type                      = "pd-balanced"
@@ -90,6 +92,7 @@ resource "google_compute_region_disk" "regional_disk" {
 }
 
 resource "google_compute_instance" "vm" {
+  provider     = google-nightly
   name         = "%{hac_name}-inst"
   machine_type = "e2-micro"
   zones {
@@ -112,6 +115,7 @@ resource "google_compute_instance" "vm" {
 }
 
 resource "google_compute_ha_controller" "ha_controller" {
+  provider            = google-nightly
   name                = "%{hac_name}"
   region              = local.region
   instance_name       = google_compute_instance.vm.name
@@ -134,6 +138,7 @@ resource "google_compute_ha_controller" "ha_controller" {
 
 
 data "google_compute_ha_controller" "default" {
+  provider = google-beta
   name = google_compute_ha_controller.ha_controller.name
 }`,
 		context,

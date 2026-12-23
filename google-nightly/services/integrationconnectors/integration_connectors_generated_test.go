@@ -27,6 +27,7 @@ func TestAccIntegrationConnectorsConnection(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]func(t *testing.T){
+		"Connection_eventingConnectivityAndProxyExample":            testAccIntegrationConnectorsConnection_eventingConnectivityAndProxyExampleTest,
 		"Connection_integrationConnectorsConnectionAdvancedExample": testAccIntegrationConnectorsConnection_integrationConnectorsConnectionAdvancedExampleTest,
 		"Connection_integrationConnectorsConnectionBasicExample":    testAccIntegrationConnectorsConnection_integrationConnectorsConnectionBasicExampleTest,
 		"Connection_integrationConnectorsConnectionOauthCcExample":  testAccIntegrationConnectorsConnection_integrationConnectorsConnectionOauthCcExampleTest,

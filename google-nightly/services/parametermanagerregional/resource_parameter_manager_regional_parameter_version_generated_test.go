@@ -257,7 +257,6 @@ func TestAccParameterManagerRegionalRegionalParameterVersion_regionalParameterVe
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
-		"data":                 "./test-fixtures/regional_parameter_data_json_format.json",
 		"parameter_id":         "tf_test_regional_parameter" + randomSuffix,
 		"parameter_version_id": "tf_test_regional_parameter_version" + randomSuffix,
 		"random_suffix":        randomSuffix,
@@ -292,7 +291,7 @@ resource "google_parameter_manager_regional_parameter" "regional-parameter-basic
 resource "google_parameter_manager_regional_parameter_version" "regional-parameter-version-with-json-format-with-file" {
   parameter = google_parameter_manager_regional_parameter.regional-parameter-basic.id
   parameter_version_id = "%{parameter_version_id}"
-  parameter_data = file("%{data}")
+  parameter_data = file("../../test-fixtures/parameter_data_json_format.json")
 }
 `, context)
 }
@@ -303,7 +302,6 @@ func TestAccParameterManagerRegionalRegionalParameterVersion_regionalParameterVe
 	randomSuffix := acctest.RandString(t, 10)
 
 	context := map[string]interface{}{
-		"data":                 "./test-fixtures/regional_parameter_data_yaml_format.yaml",
 		"parameter_id":         "tf_test_regional_parameter" + randomSuffix,
 		"parameter_version_id": "tf_test_regional_parameter_version" + randomSuffix,
 		"random_suffix":        randomSuffix,
@@ -338,7 +336,7 @@ resource "google_parameter_manager_regional_parameter" "regional-parameter-basic
 resource "google_parameter_manager_regional_parameter_version" "regional-parameter-version-with-yaml-format-with-file" {
   parameter = google_parameter_manager_regional_parameter.regional-parameter-basic.id
   parameter_version_id = "%{parameter_version_id}"
-  parameter_data = file("%{data}")
+  parameter_data = file("../../test-fixtures/parameter_data_yaml_format.yaml")
 }
 `, context)
 }

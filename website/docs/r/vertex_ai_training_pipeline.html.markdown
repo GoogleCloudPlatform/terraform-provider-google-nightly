@@ -675,6 +675,22 @@ The following arguments are supported:
   ExecAction specifies a command to execute.
   Structure is [documented below](#nested_model_to_upload_container_spec_health_probe_exec).
 
+* `http_get` -
+  (Optional)
+  HttpGetAction describes an action based on HTTP Get requests.
+  Structure is [documented below](#nested_model_to_upload_container_spec_health_probe_http_get).
+
+* `grpc` -
+  (Optional)
+  GrpcAction checks the health of a container using a gRPC service.
+  Structure is [documented below](#nested_model_to_upload_container_spec_health_probe_grpc).
+
+* `tcp_socket` -
+  (Optional)
+  TcpSocketAction probes the health of a container by opening a TCP socket
+  connection.
+  Structure is [documented below](#nested_model_to_upload_container_spec_health_probe_tcp_socket).
+
 * `period_seconds` -
   (Optional)
   How often (in seconds) to perform the probe.
@@ -683,12 +699,94 @@ The following arguments are supported:
   (Optional)
   Number of seconds after which the probe times out.
 
+* `failure_threshold` -
+  (Optional)
+  Number of consecutive failures before the probe is considered failed.
+  Defaults to 3. Minimum value is 1.
+  Maps to Kubernetes probe argument 'failureThreshold'.
+
+* `success_threshold` -
+  (Optional)
+  Number of consecutive successes before the probe is considered successful.
+  Defaults to 1. Minimum value is 1.
+  Maps to Kubernetes probe argument 'successThreshold'.
+
+* `initial_delay_seconds` -
+  (Optional)
+  Number of seconds to wait before starting the probe. Defaults to 0.
+  Minimum value is 0.
+  Maps to Kubernetes probe argument 'initialDelaySeconds'.
+
 
 <a name="nested_model_to_upload_container_spec_health_probe_exec"></a>The `exec` block supports:
 
 * `command` -
   (Optional)
   Command is the command line to execute inside the container.
+
+<a name="nested_model_to_upload_container_spec_health_probe_http_get"></a>The `http_get` block supports:
+
+* `path` -
+  (Optional)
+  Path to access on the HTTP server.
+
+* `port` -
+  (Optional)
+  Number of the port to access on the container.
+  Number must be in the range 1 to 65535.
+
+* `host` -
+  (Optional)
+  Host name to connect to, defaults to the model serving container's IP.
+  You probably want to set "Host" in `http_headers` instead.
+
+* `scheme` -
+  (Optional)
+  Scheme to use for connecting to the host.
+  Defaults to HTTP. Acceptable values are "HTTP" or "HTTPS".
+
+* `http_headers` -
+  (Optional)
+  Custom headers to set in the request. HTTP allows repeated headers.
+  Structure is [documented below](#nested_model_to_upload_container_spec_health_probe_http_get_http_headers).
+
+
+<a name="nested_model_to_upload_container_spec_health_probe_http_get_http_headers"></a>The `http_headers` block supports:
+
+* `name` -
+  (Optional)
+  The header field name.
+  This will be canonicalized upon output, so case-variant names will be
+  understood as the same header.
+
+* `value` -
+  (Optional)
+  The header field value.
+
+<a name="nested_model_to_upload_container_spec_health_probe_grpc"></a>The `grpc` block supports:
+
+* `port` -
+  (Optional)
+  Port number of the gRPC service. Number must be in the range 1 to 65535.
+
+* `service` -
+  (Optional)
+  Service is the name of the service to place in the gRPC
+  HealthCheckRequest (see
+  https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
+  If this is not specified, the default behavior is defined by gRPC.
+
+<a name="nested_model_to_upload_container_spec_health_probe_tcp_socket"></a>The `tcp_socket` block supports:
+
+* `port` -
+  (Optional)
+  Number of the port to access on the container.
+  Number must be in the range 1 to 65535.
+
+* `host` -
+  (Optional)
+  Host name to connect to, defaults to the model serving
+  container's IP.
 
 <a name="nested_model_to_upload_container_spec_liveness_probe"></a>The `liveness_probe` block supports:
 

@@ -90,20 +90,20 @@ resource "google_iam_workload_identity_pool" "example" {
       trust_domain            = "example.com"
       trust_default_shared_ca = false      
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_1.pem")
+        pem_certificate = file("/path/to/trust_anchor_1.pem")
       }
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_2.pem")
+        pem_certificate = file("/path/to/trust_anchor_2.pem")
       }
     }
     additional_trust_bundles {
       trust_domain            = "example.net"
       trust_default_shared_ca = false
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_3.pem")
+        pem_certificate = file("/path/to/trust_anchor_3.pem")
       }
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_4.pem")
+        pem_certificate = file("/path/to/trust_anchor_4.pem")
       }
     }
   }
@@ -139,20 +139,20 @@ resource "google_iam_workload_identity_pool" "example" {
       trust_domain            = "example.com"
       trust_default_shared_ca = true
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_1.pem")
+        pem_certificate = file("/path/to/trust_anchor_1.pem")
       }
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_2.pem")
+        pem_certificate = file("/path/to/trust_anchor_2.pem")
       }
     }
     additional_trust_bundles {
       trust_domain            = "example.net"
       trust_default_shared_ca = true
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_3.pem")
+        pem_certificate = file("/path/to/trust_anchor_3.pem")
       }
       trust_anchors {
-        pem_certificate = file("test-fixtures/trust_anchor_4.pem")
+        pem_certificate = file("/path/to/trust_anchor_4.pem")
       }
     }
   }

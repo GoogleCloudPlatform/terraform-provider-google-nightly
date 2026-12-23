@@ -51,7 +51,7 @@ resource "google_storage_bucket" "default" {
 
 resource "google_storage_bucket_object" "example_mp4" {
   name   = "example.mp4"
-  source = "./test-fixtures/example.mp4"
+  source = "/path/to/example.mp4"
   bucket = google_storage_bucket.default.name
 }
 
@@ -170,7 +170,7 @@ resource "google_storage_bucket" "default" {
 
 resource "google_storage_bucket_object" "example_mp4" {
   name   = "example.mp4"
-  source = "./test-fixtures/example.mp4"
+  source = "/path/to/example.mp4"
   bucket = google_storage_bucket.default.name
 }
 
@@ -291,7 +291,7 @@ resource "google_storage_bucket" "default" {
 
 resource "google_storage_bucket_object" "example_mp4" {
   name   = "example.mp4"
-  source = "./test-fixtures/example.mp4"
+  source = "/path/to/example.mp4"
   bucket = google_storage_bucket.default.name
   provider = google-beta
 }
@@ -482,13 +482,13 @@ resource "google_storage_bucket" "default" {
 
 resource "google_storage_bucket_object" "example_mp4" {
   name   = "example.mp4"
-  source = "./test-fixtures/example.mp4"
+  source = "/path/to/example.mp4"
   bucket = google_storage_bucket.default.name
 }
 
 resource "google_storage_bucket_object" "overlay_png" {
   name   = "overlay.png"
-  source = "./test-fixtures/overlay.png"
+  source = "/path/to/overlay.png"
   bucket = google_storage_bucket.default.name
 }
 
@@ -617,7 +617,7 @@ resource "google_storage_bucket" "default" {
 
 resource "google_storage_bucket_object" "example_mp4" {
   name   = "example.mp4"
-  source = "./test-fixtures/example.mp4"
+  source = "/path/to/example.mp4"
   bucket = google_storage_bucket.default.name
 }
 
@@ -785,7 +785,7 @@ resource "google_storage_bucket" "default" {
 
 resource "google_storage_bucket_object" "example_mp4" {
   name   = "example.mp4"
-  source = "./test-fixtures/example.mp4"
+  source = "/path/to/example.mp4"
   bucket = google_storage_bucket.default.name
 }
 

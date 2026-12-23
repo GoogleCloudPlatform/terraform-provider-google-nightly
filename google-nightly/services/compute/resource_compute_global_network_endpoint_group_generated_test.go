@@ -75,9 +75,10 @@ func TestAccComputeGlobalNetworkEndpointGroup_globalNetworkEndpointGroupExample(
 				Config: testAccComputeGlobalNetworkEndpointGroup_globalNetworkEndpointGroupExample(context),
 			},
 			{
-				ResourceName:      "google_compute_global_network_endpoint_group.neg",
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            "google_compute_global_network_endpoint_group.neg",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"annotations"},
 			},
 			{
 				ResourceName:       "google_compute_global_network_endpoint_group.neg",
@@ -120,9 +121,10 @@ func TestAccComputeGlobalNetworkEndpointGroup_globalNetworkEndpointGroupIpAddres
 				Config: testAccComputeGlobalNetworkEndpointGroup_globalNetworkEndpointGroupIpAddressExample(context),
 			},
 			{
-				ResourceName:      "google_compute_global_network_endpoint_group.neg",
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            "google_compute_global_network_endpoint_group.neg",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"annotations"},
 			},
 			{
 				ResourceName:       "google_compute_global_network_endpoint_group.neg",
@@ -140,6 +142,9 @@ resource "google_compute_global_network_endpoint_group" "neg" {
   name                  = "%{neg_name}"
   network_endpoint_type = "INTERNET_IP_PORT"
   default_port          = 90
+  annotations = {
+    environment = "production"
+  }
 }
 `, context)
 }

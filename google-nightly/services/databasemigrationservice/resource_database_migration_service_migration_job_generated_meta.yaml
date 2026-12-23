@@ -45,6 +45,15 @@ fields:
     - api_field: reverseSshConnectivity.vmPort
     - api_field: reverseSshConnectivity.vpc
     - api_field: source
+    - api_field: sqlserverHomogeneousMigrationJobConfig.backupFilePattern
+    - api_field: sqlserverHomogeneousMigrationJobConfig.dagConfig.linkedServer
+    - api_field: sqlserverHomogeneousMigrationJobConfig.dagConfig.sourceAg
+    - api_field: sqlserverHomogeneousMigrationJobConfig.databaseBackups.database
+    - api_field: sqlserverHomogeneousMigrationJobConfig.databaseBackups.encryptionOptions.certPath
+    - api_field: sqlserverHomogeneousMigrationJobConfig.databaseBackups.encryptionOptions.pvkPassword
+    - api_field: sqlserverHomogeneousMigrationJobConfig.databaseBackups.encryptionOptions.pvkPath
+    - api_field: sqlserverHomogeneousMigrationJobConfig.promoteWhenReady
+    - api_field: sqlserverHomogeneousMigrationJobConfig.useDiffBackup
     - api_field: state
     - api_field: staticIpConnectivity
     - field: stop_on_warnings

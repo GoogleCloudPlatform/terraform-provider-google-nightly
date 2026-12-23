@@ -27,6 +27,7 @@ func TestAccIdentityPlatformDefaultSupportedIdpConfig(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]func(t *testing.T){
+		"DefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigAppleExample": testAccIdentityPlatformDefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigAppleExampleTest,
 		"DefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigBasicExample": testAccIdentityPlatformDefaultSupportedIdpConfig_identityPlatformDefaultSupportedIdpConfigBasicExampleTest,
 	}
 

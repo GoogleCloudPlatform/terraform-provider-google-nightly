@@ -257,6 +257,11 @@ If omitted, a port number will be chosen and passed to the container through the
 																Description: `Only memory, CPU, and nvidia.com/gpu are supported. Use key 'cpu' for CPU limit, 'memory' for memory limit, 'nvidia.com/gpu' for gpu limit. Note: The only supported values for CPU are '1', '2', '4', '6', and '8'. Setting 4 CPU requires at least 2Gi of memory, setting 6 or more CPU requires at least 4Gi of memory. The values of the map is string form of the 'quantity' k8s type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go`,
 																Elem:        &schema.Schema{Type: schema.TypeString},
 															},
+															"startup_cpu_boost": {
+																Type:        schema.TypeBool,
+																Optional:    true,
+																Description: `Determines whether CPU should be boosted on startup of a new container instance above the requested CPU threshold, this can help reduce cold-start latency.`,
+															},
 														},
 													},
 												},
@@ -2115,9 +2120,15 @@ func flattenCloudRunV2JobTemplateTemplateContainersResources(v interface{}, d *s
 	transformed := make(map[string]interface{})
 	transformed["limits"] =
 		flattenCloudRunV2JobTemplateTemplateContainersResourcesLimits(original["limits"], d, config)
+	transformed["startup_cpu_boost"] =
+		flattenCloudRunV2JobTemplateTemplateContainersResourcesStartupCpuBoost(original["startupCpuBoost"], d, config)
 	return []interface{}{transformed}
 }
 func flattenCloudRunV2JobTemplateTemplateContainersResourcesLimits(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenCloudRunV2JobTemplateTemplateContainersResourcesStartupCpuBoost(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -3638,6 +3649,13 @@ func expandCloudRunV2JobTemplateTemplateContainersResources(v interface{}, d tpg
 		transformed["limits"] = transformedLimits
 	}
 
+	transformedStartupCpuBoost, err := expandCloudRunV2JobTemplateTemplateContainersResourcesStartupCpuBoost(original["startup_cpu_boost"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedStartupCpuBoost); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["startupCpuBoost"] = transformedStartupCpuBoost
+	}
+
 	return transformed, nil
 }
 
@@ -3650,6 +3668,10 @@ func expandCloudRunV2JobTemplateTemplateContainersResourcesLimits(v interface{},
 		m[k] = val.(string)
 	}
 	return m, nil
+}
+
+func expandCloudRunV2JobTemplateTemplateContainersResourcesStartupCpuBoost(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandCloudRunV2JobTemplateTemplateContainersPorts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

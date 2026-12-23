@@ -96,17 +96,20 @@ func TestAccNetworkServicesRegionalMulticastConsumerAssociation_networkServicesR
 func testAccNetworkServicesRegionalMulticastConsumerAssociation_networkServicesRegionalMulticastConsumerAssociationBasicExample(context map[string]interface{}) string {
 	return acctest.Nprintf(`
 resource "google_compute_network" "default" {
+  provider                = google-nightly
   name                    = "%{network_name}"
   auto_create_subnetworks = false
 }
 
 resource "google_network_services_multicast_domain" "default" {
+  provider            = google-nightly
   multicast_domain_id = "%{domain_name}"
   location            = "global"
   admin_network       = google_compute_network.default.id
 }
 
 resource "google_network_services_regional_multicast_domain_activation" "default" {
+  provider                                = google-nightly
   regional_multicast_domain_activation_id = "%{domain_activation_name}"
   location                                = "us-central1"
   multicast_domain                        = google_network_services_multicast_domain.default.id
@@ -117,6 +120,7 @@ resource "google_network_services_regional_multicast_domain_activation" "default
 }
 
 resource "google_network_services_regional_multicast_consumer_association" rmca_test {
+  provider                                   = google-nightly
   regional_multicast_consumer_association_id = "%{consumer_association_name}"
   location                                   = "us-central1"
   network                                    = google_compute_network.default.id

@@ -109,6 +109,7 @@ fields:
     - api_field: eventingConfig.deadLetterConfig.topic
     - api_field: eventingConfig.enrichmentConfig.appendAcl
     - api_field: eventingConfig.enrichmentEnabled
+    - api_field: eventingConfig.eventsListenerIngressEndpoint
     - api_field: eventingConfig.globalEventFilter
     - api_field: eventingConfig.listenerAuthConfig.additionalVariables.boolValue
     - api_field: eventingConfig.listenerAuthConfig.additionalVariables.encryptionKeyValue.kmsKeyName
@@ -142,6 +143,11 @@ fields:
     - api_field: eventingConfig.listenerAuthConfig.sshPublicKey.username
     - api_field: eventingConfig.listenerAuthConfig.userPassword.password.secretVersion
     - api_field: eventingConfig.listenerAuthConfig.userPassword.username
+    - api_field: eventingConfig.privateConnectivityAllowlistedProjects
+    - api_field: eventingConfig.privateConnectivityEnabled
+    - api_field: eventingConfig.proxyDestinationConfig.destinations.host
+    - api_field: eventingConfig.proxyDestinationConfig.destinations.port
+    - api_field: eventingConfig.proxyDestinationConfig.key
     - api_field: eventingConfig.registrationDestinationConfig.destinations.host
       field: eventing_config.registration_destination_config.destination.host
     - api_field: eventingConfig.registrationDestinationConfig.destinations.port
